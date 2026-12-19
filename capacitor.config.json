@@ -1,0 +1,8 @@
+{
+  "appId": "com.jahin.ihsanquest",
+  "appName": "Ihsan Quest",
+  "webDir": "www",
+  "backgroundColor": "#16131f",
+  "android": { "backgroundColor": "#16131f" },
+  "plugins": { "LocalNotifications": { "smallIcon": "ic_stat_icon", "iconColor": "#f5b3cf" } }
+}
