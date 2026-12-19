@@ -42,6 +42,9 @@ jobs:
           sed -i 's#<application#<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <application#' android/app/src/main/AndroidManifest.xml
           mkdir -p ~/.android && cp keystore/debug.keystore ~/.android/debug.keystore
 
+      - name: Stamp build number
+        run: sed -i "s/__BUILD__/${{ github.run_number }}/" www/index.html
+
       - name: Copy web files
         run: npx cap sync android
 
@@ -63,4 +66,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest -y --cleanup-tag || true
-          gh release create latest IhsanQuest.apk --title "Ihsan Quest (latest build)" --notes "Open this page on your phone and tap IhsanQuest.apk to download and install."
+          gh release create latest IhsanQuest.apk --title "Build ${{ github.run_number }}" --notes "Open this page on your phone and tap IhsanQuest.apk to download and install."

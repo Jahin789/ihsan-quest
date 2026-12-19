@@ -136,6 +136,9 @@ const PRAYERS=[['fajr','Fajr'],['sunrise','Sunrise'],['dhuhr','Dhuhr'],['asr','A
 const PNAME=Object.fromEntries(PRAYERS);
 const TITLES=['Seeker','Student','Steadfast','Disciplined','Consistent','Scholar in training','Muhsin','Ihsan'];
 const REV_GAPS=[1,3,7],REV_XP=8,WORSHIP_XP=5;
+const APP_BUILD=Number('__BUILD__')||0;
+const APK_URL='https://github.com/Jahin789/ihsan-quest/releases/download/latest/IhsanQuest.apk';
+let updateAvail=0;
 
 function defaultCfg(){
   const from=todayKey();
@@ -151,7 +154,8 @@ function defaultCfg(){
       t('daily','Plan tomorrow',10)
     ],
     revs:[],
-    settings:{ist:25,baseFree:30,quietFrom:23,quietTo:6,checkins:true,checkMode:'prayers',checkEvery:3,loc:{lat:23.8103,lng:90.4125,tz:6,asr:2}}
+    settings:{ist:25,baseFree:30,quietFrom:23,quietTo:6,checkins:true,checkMode:'prayers',checkEvery:3,loc:{lat:23.8103,lng:90.4125,tz:6,asr:2},makeupMin:60,sleepMode:'regular',bedFrom:'21:00',bedTarget:'23:00',awakeHours:16,fajrWake:true,bedNudge:true},
+    trip:null,trips:[],makeup:{debt:0,total:0},sleep:{on:false,start:0,lastWake:0}
   };
 }
 function migrate(c){
@@ -160,6 +164,9 @@ function migrate(c){
   if(s.checkins===undefined){s.checkins=s.hourly!==false;ch=true}
   c.settings={...d.settings,...s,loc:{...d.settings.loc,...(s.loc||{})}};
   if(!c.revs){c.revs=[];ch=true}
+  if(!c.trips){c.trips=[];c.trip=c.trip||null;ch=true}
+  if(!c.makeup){c.makeup={debt:0,total:0};ch=true}
+  if(!c.sleep){c.sleep={on:false,start:0,lastWake:0};ch=true}
   if(!c.v||c.v<2){
     c.sections.forEach(x=>{if(x.id==='isl')x.worship=true});
     c.tasks.forEach(t=>{
@@ -173,8 +180,8 @@ function migrate(c){
   return ch;
 }
 const isWorship=(t,c=cfg)=>!!c.sections.find(s=>s.id===t.sec)?.worship;
-const newDay=k=>({date:k,done:{},pen:{},logs:[],ist:{need:0,done:0,reward:0},bonus:0,fin:false,rev:{},outs:[],asked:[]});
-function day(k){const d=days[k]||(days[k]=newDay(k));d.rev=d.rev||{};d.outs=d.outs||[];d.asked=d.asked||[];return d}
+const newDay=k=>({date:k,done:{},pen:{},logs:[],ist:{need:0,done:0,reward:0},bonus:0,fin:false,rev:{},outs:[],asked:[],sleeps:[]});
+function day(k){const d=days[k]||(days[k]=newDay(k));d.rev=d.rev||{};d.outs=d.outs||[];d.asked=d.asked||[];d.sleeps=d.sleeps||[];return d}
 function save(k){schedAll();dirtyDays.add(k);clearTimeout(save.t);save.t=setTimeout(flush,350)}
 function saveCfg(){schedAll();clearTimeout(saveCfg.t);saveCfg.t=setTimeout(()=>store?.putCfg(cfg),350)}
 async function flush(){const ks=[...dirtyDays];dirtyDays.clear();for(const k of ks){try{await store.putDay(days[k])}catch(e){}}}
@@ -228,15 +235,21 @@ function pct(k){
 }
 function dayXP(k){
   const d=days[k];if(!d)return 0;
-  return sum(d.done)+(d.bonus||0)-sum(d.pen)+d.logs.reduce((a,l)=>a+l.xp,0)+(d.ist.reward||0)+sum(d.rev)+(d.outs||[]).reduce((a,o)=>a+(o.xp||0),0);
+  return sum(d.done)+(d.bonus||0)-sum(d.pen)+d.logs.reduce((a,l)=>a+l.xp,0)+(d.ist.reward||0)+sum(d.rev)+(d.outs||[]).reduce((a,o)=>a+(o.xp||0),0)+(d.sleepXP||0)+(d.mk||0);
 }
 const totalXP=()=>Math.max(0,Object.keys(days).reduce((a,k)=>a+dayXP(k),0));
 const levelOf=x=>Math.floor(Math.sqrt(x/40))+1;
 const lvlStart=l=>40*(l-1)*(l-1);
-function streak(){let k=todayKey(),n=0;if(pct(k)<70)k=addDays(k,-1);while(pct(k)>=70&&n<400){n++;k=addDays(k,-1)}return n}
+function streak(){let k=todayKey(),n=0,g=0;if(pct(k)<70)k=addDays(k,-1);while(g++<500){if(pct(k)>=70)n++;else if(!tripOn(k))break;k=addDays(k,-1)}return n}
+/* ---------- trips ---------- */
+const allTrips=()=>[...(cfg.trips||[]),...(cfg.trip?[cfg.trip]:[])];
+const tripOn=k=>!!cfg&&allTrips().some(t=>t.start<=k&&k<=t.end);
+const tripNow=()=>cfg.trip&&cfg.trip.start<=todayKey()&&todayKey()<=cfg.trip.end?cfg.trip:null;
+const excusedIn=t=>Object.keys(days).filter(k=>k>=t.start&&k<=t.end&&days[k].excused).length;
 function free(k){
   const used=(days[k]?.logs||[]).filter(l=>l.cat==='rest').reduce((a,l)=>a+l.min,0);
-  const allow=cfg.settings.baseFree+Math.round(pct(k)*1.5);
+  let allow=cfg.settings.baseFree+Math.round(pct(k)*1.5);
+  if(cfg.makeup.debt>0&&!tripOn(k))allow=Math.round(allow/2);
   return {allow,used,left:allow-used};
 }
 function praise(p){
@@ -262,6 +275,10 @@ function addLog(k,cat,min,note){
     const last=[...d.logs].sort((a,b)=>b.at-a.at)[0];
     if(last&&last.cat==='rest'&&Date.now()-last.at<90*60e3){xp-=5;msg+=' (back-to-back recreation)'}
   }
+  if((cat==='study'||cat==='useful')&&cfg.makeup.debt>0&&!tripOn(k)){
+    const was=cfg.makeup.debt;cfg.makeup.debt=Math.max(0,was-min);saveCfg();
+    if(cfg.makeup.debt===0){d.mk=(d.mk||0)+20;msg+=' · catch-up complete! +20 XP, full free time is back'}else msg+=` · catch-up ${cfg.makeup.debt} min left`;
+  }
   if(cat==='sin'){xp=-15;d.ist.need+=cfg.settings.ist;d.ist.rewarded=false;msg='Make istighfar now'}
   d.logs.push({id:uid(),at:Date.now(),cat,min,note,xp});
   save(k);return {xp,msg};
@@ -272,7 +289,7 @@ function sweep(){
   const now=new Date(),tk=todayKey();let changed=false;
   for(const k of [addDays(tk,-1),tk]){
     for(const t of applicable(k)){
-      if(!t.urgent||isWorship(t))continue;
+      if(!t.urgent||isWorship(t)||tripOn(k))continue;
       const tt=taskTime(t,k);if(!tt)continue;
       const d=day(k);
       if(d.done[t.id]!=null||d.pen[t.id]!=null)continue;
@@ -284,7 +301,15 @@ function sweep(){
   }
   for(const k of Object.keys(days)){
     const d=days[k];
-    if(k<tk&&!d.fin){const p=pct(k);d.bonus=p>=100?30:p>=80?15:0;d.fin=true;save(k);changed=true}
+    if(k<tk&&!d.fin){const p=pct(k);d.bonus=p>=100?30:p>=80?15:0;
+      if(tripOn(k)&&p===0&&!d.excused){d.excused=true;cfg.makeup.debt+=cfg.settings.makeupMin;cfg.makeup.total+=cfg.settings.makeupMin;saveCfg()}
+      d.fin=true;save(k);changed=true}
+  }
+  if(cfg.trip&&cfg.trip.end<tk){
+    const t=cfg.trip;cfg.trips.push(t);cfg.trip=null;saveCfg();changed=true;
+    const ex=excusedIn(t);
+    if(ex)notify(`Welcome back from ${t.name}. ${ex} day(s) excused. Catch-up: ${cfg.makeup.debt} min of study/useful work. Free time is halved until it is done.`);
+    else notify(`Welcome back from ${t.name}. You kept working during the trip, so no catch-up needed. Mashaa Allah.`);
   }
   const a=activeOut();
   if(a&&!a.o.warned&&Date.now()>a.o.back){a.o.warned=true;save(a.k);changed=true;notify(`You said you'd be back by ${fromMin(new Date(a.o.back).getHours()*60+new Date(a.o.back).getMinutes())}. Head home, or tap "I'm back".`)}
@@ -294,9 +319,11 @@ function sweep(){
 const reminded=new Set();
 function remind(now){
   const k=todayKey(),hm=hhmm(now);
+  if(cfg.sleep.on)return;
   for(const t of applicable(k)){
     const tt=taskTime(t,k);
     if(!tt||days[k]?.done?.[t.id]!=null)continue;
+    if(tripOn(k)&&!isWorship(t))continue;
     const key=`${k}|${t.id}`;
     if(hm===tt&&!reminded.has(key+'a')){reminded.add(key+'a');notify(`${t.urgent&&!isWorship(t)?'Urgent: ':'Reminder: '}${t.name}`)}
     if(t.urgent&&!isWorship(t)&&hm===fromMin(toMin(tt)-30)&&!reminded.has(key+'w')){reminded.add(key+'w');notify(`30 min left: ${t.name}`)}
@@ -322,7 +349,7 @@ function checkpoints(k){
   return out;
 }
 function tickCheck(){
-  if(!cfg||!cfg.settings.checkins)return;
+  if(!cfg||!cfg.settings.checkins||cfg.sleep.on||tripOn(todayKey()))return;
   const k=todayKey(),d=day(k),cps=checkpoints(k),nm=nowMin();
   const passed=cps.filter(c=>c.t<=nm&&!d.asked.includes(c.id));
   if(!passed.length)return;
@@ -352,7 +379,7 @@ async function lnInit(){
   try{lnExact=(await LN.checkExactNotificationSetting()).exact_alarm}catch{}
   try{await LN.addListener('localNotificationActionPerformed',ev=>{
     const x=ev?.notification?.extra||{};
-    setTimeout(()=>{if(!cfg)return;if(x.type==='checkin'){day(todayKey()).asked.push(x.cp);save(todayKey());logModal(60,'Check-in')}else if(x.type==='back')backModal()},600);
+    setTimeout(()=>{if(!cfg)return;if(x.type==='checkin'){day(todayKey()).asked.push(x.cp);save(todayKey());logModal(60,'Check-in')}else if(x.type==='back')backModal();else if(x.type==='bed'&&!cfg.sleep.on)sleepModal()},600);
   })}catch{}
   if(cfg)render();schedAll();
 }
@@ -364,19 +391,32 @@ async function schedNow(){
     const pend=await LN.getPending();
     if(pend.notifications?.length)await LN.cancel({notifications:pend.notifications.map(n=>({id:n.id}))});
     const now=Date.now(),list=[];
-    const add=(at,title,body,extra={})=>{if(at>now+5000&&at<now+3*86400e3)list.push({at,title,body,extra})};
+    const sl=cfg.sleep,sEnd=sl.on?sl.start+14*3600e3:0;
+    const add=(at,title,body,extra={},always=false)=>{if(at>now+5000&&at<now+3*86400e3&&(always||!(sl.on&&at<sEnd)))list.push({at,title,body,extra})};
     const out=activeOut();
     for(let i=0;i<3;i++){
       const k=addDays(todayKey(),i),d=days[k];
       for(const t of applicable(k)){
         const tt=taskTime(t,k);if(!tt||d?.done?.[t.id]!=null)continue;
+        if(tripOn(k)&&!isWorship(t))continue;
         const at=tsAt(k,tt),u=t.urgent&&!isWorship(t);
         add(at,u?'Urgent: deadline now':'Reminder',t.name);
         if(u)add(at-30*60e3,'30 minutes left',t.name);
       }
-      if(cfg.settings.checkins&&!out)for(const c of checkpoints(k)){if(!(d?.asked||[]).includes(c.id))add(tsAt(k,fromMin(c.t)),'Check-in',`What did you do? (${c.label})`,{type:'checkin',cp:c.id})}
+      if(cfg.settings.checkins&&!out&&!tripOn(k))for(const c of checkpoints(k)){if(!(d?.asked||[]).includes(c.id))add(tsAt(k,fromMin(c.t)),'Check-in',`What did you do? (${c.label})`,{type:'checkin',cp:c.id})}
       if(cfg.settings.tahajjud)add(tsAt(k,'00:00')+nightOf(k).thirdAbs*60e3,'Last third of the night','Time for tahajjud and du\u2019a.');
+      const S=cfg.settings,p=prayers(k);
+      if(S.fajrWake)add(tsAt(k,p.fajr),'Fajr has begun',`Fajr ends at sunrise (${p.sunrise}).`,{},true);
+      if(cfg.makeup.debt>0&&!tripOn(k))add(tsAt(k,p.asr)+30*60e3,'Catch-up work',`${cfg.makeup.debt} min of study/useful work left. Free time is halved until it is done.`);
+      if(S.bedNudge&&S.sleepMode==='regular'){
+        const from=tsAt(k,S.bedFrom);let tgt=tsAt(k,S.bedTarget);if(tgt<from)tgt+=86400e3;
+        for(let at=from;at<=tgt+3*3600e3;at+=30*60e3)add(at,at<tgt?'Wind down for bed':'Past your bedtime',at<tgt?`Bedtime is ${S.bedTarget}. Finish up, then tap "Sleep" in the app.`:`It's past ${S.bedTarget}. Go to sleep and tap "Sleep" so I stop asking.`,{type:'bed'});
+      }
       const rv=revsDue(k);if(rv.length)add(tsAt(k,'16:00'),'Revision due',rv.map(x=>x.r.topic).join(', '));
+    }
+    if(cfg.settings.bedNudge&&cfg.settings.sleepMode==='flexible'&&!cfg.sleep.on){
+      const base=(cfg.sleep.lastWake||now)+cfg.settings.awakeHours*3600e3;
+      for(let j=0;j<8;j++)add(base+j*30*60e3,j?'Still awake?':'Time to sleep',`You've been awake about ${cfg.settings.awakeHours+j/2} hours. Sleep, then tap "Sleep" in the app.`,{type:'bed'});
     }
     if(out)add(out.o.back,'Time to head back',`You said you'd be back from ${out.o.where} now. Tap when you're home.`,{type:'back'});
     list.sort((a,b)=>a.at-b.at);
@@ -391,12 +431,18 @@ function closeModal(){$('#modal').classList.remove('on');$('#box').innerHTML=''}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-close]'))closeModal()});
 
 /* ---------- views ---------- */
+async function checkUpdate(){
+  if(!APP_BUILD)return;
+  const last=Number(localStorage.getItem('iq_updchk')||0);if(Date.now()-last<3*3600e3&&!updateAvail)return;
+  try{localStorage.setItem('iq_updchk',Date.now());const r=await fetch('https://api.github.com/repos/Jahin789/ihsan-quest/releases/tags/latest',{cache:'no-store'});const j=await r.json();
+    const n=Number((/Build (\d+)/.exec(j.name||'')||[])[1]||0);const u=n>APP_BUILD?n:0;if(u!==updateAvail){updateAvail=u;render()}}catch{}
+}
 function PTclear(){for(const k in PT)delete PT[k]}
 function render(){
   if(!cfg)return;
   $('#tabs').innerHTML=[['today','Today'],['cal','Calendar'],['log','Log'],['week','Weekly review'],['rew','Rewards'],['set','Settings']]
     .map(([k,l])=>`<button class="${tab===k?'on':''}" data-tab="${k}">${l}</button>`).join('');
-  $('#fab').innerHTML=`<button class="b2" data-act="log">⏱ Log</button><button class="b3" data-act="${activeOut()?'back':'out'}">${activeOut()?"🏠 I'm back":'🚪 Going out'}</button><button class="b1" data-act="addtask">＋ Task</button>`;
+  $('#fab').innerHTML=`<button class="b2" data-act="log">⏱ Log</button><button class="b3" data-act="${activeOut()?'back':'out'}">${activeOut()?"🏠 Back":'🚪 Out'}</button><button class="b3" data-act="${cfg.sleep.on?'wake':'sleep'}">${cfg.sleep.on?'☀️ Awake':'😴 Sleep'}</button><button class="b1" data-act="addtask">＋</button>`;
   $('#sync').textContent='';
   $('#view').innerHTML=({today:vToday,cal:vCal,log:vLog,week:vWeek,rew:vRew,set:vSet}[tab])();
   updateTray();
@@ -449,6 +495,23 @@ function outBanner(){
   <div><b>${esc(o.where)}</b>${o.who?' with '+esc(o.who):''} · ${esc(OUTKIND[o.kind])}<br><span class="muted">Left ${hhmm(new Date(o.start))}, said back by ${hhmm(bk)}${o.why?' · '+esc(o.why):''}</span></div>
   <button class="btn p" data-act="back" style="margin-top:8px">🏠 I'm back</button></div>`;
 }
+function updBanner(){
+  return updateAvail?`<div class="card info"><h3>Update available</h3><div class="muted">Build ${updateAvail} is ready (you have build ${APP_BUILD}). Download it, then tap Install. Your data is kept.</div><a class="btn p" style="display:inline-block;margin-top:8px;text-decoration:none" href="${APK_URL}" target="_blank">⬇ Download update</a></div>`:'';
+}
+function sleepBanner(){
+  if(!cfg.sleep.on)return '';const s=new Date(cfg.sleep.start),h=((Date.now()-cfg.sleep.start)/3600e3).toFixed(1);
+  return `<div class="card info"><h3>😴 Sleeping since ${hhmm(s)}</h3><div class="muted">${h} h so far. Reminders and check-ins are paused${cfg.settings.fajrWake?' (Fajr alert still on)':''}.</div><button class="btn p" data-act="wake" style="margin-top:8px">☀️ I'm awake</button></div>`;
+}
+function tripBanner(){
+  const t=cfg.trip;let h='';
+  if(t){const on=t.start<=todayKey();
+    h+=`<div class="card info"><h3>✈️ ${on?'On trip':'Trip planned'}: ${esc(t.name)}</h3><div class="muted">${t.start} → ${t.end}. ${on?'Only worship reminders are on. Any task you finish counts normally. A day with nothing done is excused and adds '+cfg.settings.makeupMin+' min of catch-up work for after the trip.':'Starts automatically.'}</div>
+    <button class="btn" data-act="${on?'endtrip':'canceltrip'}" style="margin-top:8px">${on?'I am back — end the trip today':'Cancel trip'}</button></div>`}
+  const m=cfg.makeup;
+  if(m.debt>0&&!tripNow()){const done=Math.max(0,m.total-m.debt);
+    h+=`<div class="card warn"><h3>Catch-up after your trip</h3><div><b>${m.debt} min</b> of study or useful work left. Free time is <b>halved</b> until it's done. Finishing gives +20 XP.</div><div class="bar"><i style="width:${m.total?done/m.total*100:0}%"></i></div></div>`}
+  return h;
+}
 function vToday(){
   const k=todayKey(),p=pct(k),x=totalXP(),l=levelOf(x),a=lvlStart(l),b=lvlStart(l+1),f=free(k),C=2*Math.PI*38;
   return `<div class="card"><div class="hero">
@@ -457,8 +520,8 @@ function vToday(){
     <div class="bar"><i style="width:${Math.min(100,(x-a)/(b-a)*100)}%"></i></div>
     <div class="muted" style="font-size:12px">${x} XP · ${b-x} to level ${l+1}</div>
     <div class="pills"><span class="pill g">🔥 ${streak()}-day streak</span><span class="pill ${f.left<0?'r':'t'}">🎮 free time ${f.left} min</span><span class="pill">today ${dayXP(k)>=0?'+':''}${dayXP(k)} XP</span></div></div></div>
-    <p class="praise">${praise(p)}</p></div>${outBanner()}${istBanner()}${ptHTML(k)}${sectionsHTML(k,true)}${revHTML(k)}
-    <div class="row"><button class="btn" data-act="addsec">＋ New section</button><span class="muted" style="font-size:12px">${new Date().toDateString()}</span></div>`;
+    <p class="praise">${praise(p)}</p></div>${updBanner()}${sleepBanner()}${tripBanner()}${outBanner()}${istBanner()}${ptHTML(k)}${sectionsHTML(k,true)}${revHTML(k)}
+    <div class="row"><span><button class="btn" data-act="addsec">＋ New section</button> ${cfg.trip?'':'<button class="btn" data-act="trip">✈️ Plan a trip</button>'}</span><span class="muted" style="font-size:12px">${new Date().toDateString()}</span></div>`;
 }
 function vCal(){
   const [y,m]=calMonth.split('-').map(Number),first=new Date(y,m-1,1),n=new Date(y,m,0).getDate(),off=first.getDay();
@@ -466,12 +529,12 @@ function vCal(){
   for(let i=0;i<off;i++)cells+=`<button class="x"></button>`;
   for(let d=1;d<=n;d++){
     const k=`${y}-${pad(m)}-${pad(d)}`,p=pct(k),has=days[k]||applicable(k).some(t=>t.date===k);
-    const col=!has?'transparent':p>=80?'var(--ok)':p>=40?'var(--gold)':k<=todayKey()?'var(--red)':'var(--line)';
+    const col=tripOn(k)&&(days[k]?.excused||k>=todayKey())?'#c7b3f5':!has?'transparent':p>=80?'var(--ok)':p>=40?'var(--gold)':k<=todayKey()?'var(--red)':'var(--line)';
     cells+=`<button class="${k===calSel?'sel':''} ${k===todayKey()?'td':''}" data-day="${k}">${d}<i class="dot" style="background:${col}"></i></button>`;
   }
   const k=calSel,d=days[k];
   return `<div class="card"><div class="row" style="margin-bottom:8px"><button class="btn" data-mon="-1">‹</button><b>${first.toLocaleString('en',{month:'long',year:'numeric'})}</b><button class="btn" data-mon="1">›</button></div><div class="cal">${cells}</div>
-  <div class="pills"><span class="pill" style="background:var(--ok);color:var(--on)">80%+</span><span class="pill" style="background:var(--gold);color:var(--on)">40–79%</span><span class="pill r">under 40%</span></div></div>
+  <div class="pills"><span class="pill" style="background:var(--ok);color:var(--on)">80%+</span><span class="pill" style="background:var(--gold);color:var(--on)">40–79%</span><span class="pill r">under 40%</span><span class="pill" style="background:#c7b3f5;color:var(--on)">trip / excused</span></div></div>
   <div class="card"><div class="row"><b>${k} · ${pct(k)}% · ${dayXP(k)} XP</b><button class="btn p" data-act="addtask" data-date="${k}">＋ Task this day</button></div></div>
   ${ptHTML(k)}${sectionsHTML(k,k===todayKey())}${d&&d.logs.length?`<div class="card"><b>Activity log</b>${logRows(d)}</div>`:''}${d&&d.outs?.length?`<div class="card"><b>Outings</b>${outRows(d)}</div>`:''}`;
 }
@@ -500,6 +563,10 @@ function vWeek(){
     if(k<t)applicable(k).forEach(x=>{if(!(d&&d.done[x.id]!=null))miss[x.name]=(miss[x.name]||0)+1});
   });
   const avg=Math.round(ks.reduce((a,k)=>a+pct(k),0)/7);
+  const sl=ks.flatMap(k=>days[k]?.sleeps||[]),slH=sl.reduce((a,s)=>a+s.min,0)/60,nights=new Set(sl.map(s=>keyOf(new Date(s.end)))).size;
+  const night=sl.filter(s=>{const h=new Date(s.start).getHours();return h>=18||h<6});
+  const avgBed=night.length?fromMin(night.reduce((a,s)=>{let m=new Date(s.start).getHours()*60+new Date(s.start).getMinutes();if(m<720)m+=1440;return a+m},0)/night.length):'—';
+  const exc=ks.filter(k=>days[k]?.excused).length;
   const worst=Object.entries(miss).sort((a,b)=>b[1]-a[1]).slice(0,3);
   const h=m=>(m/60).toFixed(1)+' h';
   let verdict;
@@ -512,6 +579,7 @@ function vWeek(){
   <div class="card"><div class="stat">
     <div>Average<b>${avg}%</b></div><div>XP earned<b>${xp}</b></div><div>Study logged<b>${h(mins.study)}</b></div><div>Islamic logged<b>${h(mins.islamic)}</b></div>
     <div>Recreation<b>${h(mins.rest)}</b></div><div>Wasted<b class="${mins.waste?'neg':''}">${h(mins.waste)}</b></div><div>Urgent misses<b class="${urgMiss?'neg':''}">${urgMiss}</b></div><div>Revisions done<b>${revDone}</b></div>
+    <div>Sleep / day<b>${nights?(slH/nights).toFixed(1)+' h':'—'}</b></div><div>Avg bedtime<b>${avgBed}</b></div><div>Trip days excused<b>${exc}</b></div><div>Catch-up left<b class="${cfg.makeup.debt?'neg':''}">${cfg.makeup.debt} min</b></div>
     <div>Outings<b>${outs}</b></div><div>Late returns<b class="${late?'neg':''}">${late}</b></div><div>Slips logged<b>${slips}</b></div><div>Streak<b>${streak()} d</b></div>
   </div></div>
   <div class="card"><b>Most missed tasks</b>${worst.length?worst.map(([n,c])=>`<div class="row" style="padding:4px 0"><span>${esc(n)}</span><span class="neg">${c} missed</span></div>`).join(''):'<p class="muted">Nothing missed. Alhamdulillah.</p>'}</div>`;
@@ -546,6 +614,13 @@ function vSet(){
   <label>When</label><select data-set="checkMode"><option value="prayers" ${s.checkMode==='prayers'?'selected':''}>After Dhuhr, Asr, Maghrib, Isha + before sleep (5/day)</option><option value="hours" ${s.checkMode==='hours'?'selected':''}>Every few hours</option></select>
   ${s.checkMode==='hours'?`<label>Every (hours)</label><input type="number" min="2" max="6" data-set="checkEvery" value="${s.checkEvery}">`:''}
   <div class="two"><div><label>Wake hour</label><input type="number" min="0" max="12" data-set="quietTo" value="${s.quietTo}"></div><div><label>Sleep hour</label><input type="number" min="18" max="23" data-set="quietFrom" value="${s.quietFrom}"></div></div></div>
+  <div class="card"><b>Sleep</b>
+  <label>My schedule</label><select data-set="sleepMode"><option value="regular" ${s.sleepMode==='regular'?'selected':''}>Regular: sleep at night</option><option value="flexible" ${s.sleepMode==='flexible'?'selected':''}>Flexible: sometimes I sleep by day and work at night</option></select>
+  <label><input type="checkbox" data-set="bedNudge" ${s.bedNudge?'checked':''}> Nudge me to go to bed (stops once I tap Sleep)</label>
+  ${s.sleepMode==='regular'?`<div class="two"><div><label>Start nudging at</label><input type="time" data-set="bedFrom" value="${s.bedFrom}"></div><div><label>Bedtime target</label><input type="time" data-set="bedTarget" value="${s.bedTarget}"></div></div><p class="muted" style="font-size:12px">In bed by the target: +5 XP. More than 90 min late: −5 XP.</p>`:`<label>Nudge me after I've been awake (hours)</label><input type="number" min="10" max="22" data-set="awakeHours" value="${s.awakeHours}"><p class="muted" style="font-size:12px">Counted from when you last tapped "I'm awake". No bedtime XP in flexible mode.</p>`}
+  <label><input type="checkbox" data-set="fajrWake" ${s.fajrWake?'checked':''}> Fajr alert, even while I'm asleep</label></div>
+  <div class="card"><b>Trips</b><label>Catch-up work per excused trip day (minutes)</label><input type="number" min="0" max="240" step="15" data-set="makeupMin" value="${s.makeupMin}">
+  ${cfg.trip?'':'<button class="btn" data-act="trip" style="margin-top:8px">✈️ Plan a trip</button>'}</div>
   <div class="card"><b>Prayer times</b><p class="muted" style="margin:4px 0">Calculated on the device (Karachi 18°/18°). Check against your local masjid once; times can differ by a few minutes.</p>
   <div class="two"><div><label>Latitude</label><input type="number" step="0.0001" data-loc="lat" value="${L.lat}"></div><div><label>Longitude</label><input type="number" step="0.0001" data-loc="lng" value="${L.lng}"></div></div>
   <label>Asr</label><select data-loc="asr"><option value="2" ${L.asr==2?'selected':''}>Hanafi (later)</option><option value="1" ${L.asr==1?'selected':''}>Shafi'i / standard (earlier)</option></select>
@@ -553,6 +628,7 @@ function vSet(){
   <div class="card"><b>Rules</b>
   <label>Istighfar repetitions required after a sin</label><input type="number" min="1" max="1000" data-set="ist" value="${s.ist}">
   <label>Base free time per day (minutes)</label><input type="number" min="0" max="600" data-set="baseFree" value="${s.baseFree}"></div>
+  <div class="card muted">App build ${APP_BUILD||'dev'}${updateAvail?' · update available':''}</div>
   <div class="card"><b>Backup</b><p class="muted">Your data lives only on this phone. Uninstalling the app deletes it. Copy a backup now and then, and paste it somewhere safe (e.g. a note or email to yourself).</p>
   <button class="btn p" data-act="bkcopy">Copy backup</button>
   <label>Restore from a backup</label><textarea id="bk-in" rows="3" placeholder="Paste backup text here"></textarea><button class="btn d" data-act="bkload" style="margin-top:6px">Restore (replaces current data)</button></div>`;
@@ -623,6 +699,35 @@ function finishOut(honest,what){
   const r=addLog(todayKey(),o.kind,min,`Outing: ${o.where}${what?' ('+what+')':''}`);
   closeModal();render();toast(`${msgs.join(' · ')||'Back'} · outing logged (${r.xp>=0?'+':''}${r.xp} XP)`);
 }
+function tripModal(){
+  modal(`<h2 style="margin:0 0 4px">Plan a trip</h2><p class="muted" style="margin:0">During the trip only worship reminders stay on. Days with nothing done are excused, and become catch-up work afterwards.</p>
+  <label>Where / what</label><input id="t-name" placeholder="e.g. Cox's Bazar with family">
+  <div class="two"><div><label>From</label><input id="t-start" type="date" value="${todayKey()}"></div><div><label>To</label><input id="t-end" type="date" value="${addDays(todayKey(),2)}"></div></div>
+  <div class="row" style="margin-top:14px"><button class="btn" data-close>Cancel</button><button class="btn p" data-act="savetrip">Save trip</button></div>`);
+}
+function sleepModal(){
+  const k=todayKey(),left=applicable(k).filter(t=>isWorship(t)&&days[k]?.done?.[t.id]==null);
+  modal(`<h2 style="margin:0 0 4px">Going to sleep?</h2>
+  ${left.length?`<div class="card warn" style="margin:8px 0"><b>Before you sleep</b><div class="muted">Not ticked yet: ${left.map(t=>esc(t.name)).join(', ')}</div></div>`:''}
+  <p class="muted">Recite the sleep adhkar (Ayat al-Kursi, the last two ayat of al-Baqarah, the three Quls). Reminders pause until you tap "I'm awake".</p>
+  <div class="row"><button class="btn" data-close>Not yet</button><button class="btn p" data-act="dosleep">😴 Going to sleep now</button></div>`);
+}
+function goSleep(){
+  const now=Date.now(),S=cfg.settings,hr=new Date(now).getHours();
+  cfg.sleep.on=true;cfg.sleep.start=now;let msg='Sleep well. Reminders paused.';
+  if(S.sleepMode==='regular'&&(hr>=18||hr<6)){
+    const base=hr<6?addDays(todayKey(),-1):todayKey();let tgt=tsAt(base,S.bedTarget);if(tgt<tsAt(base,S.bedFrom))tgt+=86400e3;
+    const d=day(base);
+    if(d.sleepXP==null){const late=(now-tgt)/60e3;d.sleepXP=late<=0?5:late>90?-5:0;save(base);msg+=d.sleepXP>0?' On time: +5 XP.':d.sleepXP<0?` ${Math.round(late)} min past bedtime: −5 XP.`:''}
+  }
+  saveCfg();closeModal();render();toast(msg);
+}
+function wakeUp(){
+  const s=cfg.sleep;if(!s.on)return;const now=Date.now(),min=Math.round((now-s.start)/60e3);
+  const k=keyOf(new Date(s.start));day(k).sleeps.push({start:s.start,end:now,min});save(k);
+  s.on=false;s.lastWake=now;saveCfg();render();
+  toast(`Good morning. You slept ${Math.floor(min/60)}h ${min%60}m. Alhamdulillah.`);
+}
 function secModal(){
   modal(`<h2 style="margin:0">New section</h2><label>Name</label><input id="s-name" placeholder="e.g. Fitness"><label>Emoji</label><input id="s-icon" value="⭐" maxlength="4">
   <label><input type="checkbox" id="s-w"> Worship section (small XP, never penalized)</label>
@@ -679,7 +784,17 @@ document.addEventListener('click',async e=>{
     const r=cfg.revs.find(x=>x.id===id);if(!r)return;const n=r.done.length,late=r.due[n]<k;
     r.done.push(k);const d=day(k);d.rev[`${r.id}_${n}`]=late?Math.round(REV_XP/2):REV_XP;
     saveCfg();save(k);render();toastXP(d.rev[`${r.id}_${n}`],`Revision ${n+1}: ${r.topic}${late?' (late, half XP)':''}`);
-  }else if(act==='out')outModal();
+  }else if(act==='trip')tripModal();
+  else if(act==='savetrip'){
+    const name=$('#t-name').value.trim()||'Trip',s=$('#t-start').value,en=$('#t-end').value;
+    if(!s||!en||en<s){toast('Check the dates.');return}
+    cfg.trip={id:uid(),name,start:s,end:en};saveCfg();closeModal();render();toast('Trip saved. Safe travels.');
+  }else if(act==='endtrip'){cfg.trip.end=todayKey();saveCfg();render();toast('Trip ends today. Catch-up starts tomorrow if any days were excused.')}
+  else if(act==='canceltrip'){cfg.trip=null;saveCfg();render()}
+  else if(act==='sleep')sleepModal();
+  else if(act==='dosleep')goSleep();
+  else if(act==='wake')wakeUp();
+  else if(act==='out')outModal();
   else if(act==='saveout'){
     const where=$('#o-where').value.trim(),bt=$('#o-back').value;if(!where){toast('Say where you are going.');return}if(!bt){toast('Set a return time.');return}
     let back=tsAt(k,bt);if(back<=Date.now())back+=86400e3;
@@ -696,7 +811,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',e=>{
   if(!cfg)return;const s=e.target.dataset?.set,l=e.target.dataset?.loc;
-  if(s){cfg.settings[s]=e.target.type==='checkbox'?e.target.checked:e.target.tagName==='SELECT'?e.target.value:Number(e.target.value);saveCfg();render()}
+  if(s){cfg.settings[s]=e.target.type==='checkbox'?e.target.checked:(e.target.tagName==='SELECT'||e.target.type==='time')?e.target.value:Number(e.target.value);saveCfg();render()}
   if(l){const v=Number(e.target.value);if(Number.isFinite(v)){cfg.settings.loc[l]=v;saveCfg();render()}}
 });
 
@@ -712,7 +827,8 @@ async function boot(){
     if(cfg&&!$('#modal').classList.contains('on')){sweep();render()}
   });
   lnInit();
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cfg){PTclear();sweep();tickCheck();render();schedAll()}});
+  checkUpdate();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cfg){PTclear();sweep();tickCheck();checkUpdate();render();schedAll()}});
   setInterval(()=>{sweep();tickCheck()},20000);
   setTimeout(()=>{if(cfg){sweep();tickCheck()}},2000);
 }
