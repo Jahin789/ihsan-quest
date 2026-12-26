@@ -4,92 +4,142 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Ihsan Quest</title>
-<meta name="claude:search" content="A personal daily discipline game: sectioned to-do lists (Islamic, study, daily, day-specific), a calendar, prayer-time-anchored reminders, check-ins a few times a day, a going-out log, spaced revision reminders, a weekly review, XP and levels, streaks, earned free time, penalties for missed urgent tasks, and an istighfar counter. Dark look with pastel pink, blue and yellow accents. Also known as habit tracker, productivity RPG, Islamic habit tracker.">
+<meta name="claude:search" content="A personal daily discipline game: sectioned to-do lists (Islamic, study, daily, day-specific), a calendar, prayer-time-anchored reminders, check-ins a few times a day, a capacity bar of hours left versus planned work, deadline countdowns with at-risk warnings, focus and free-time timers, a going-out log, spaced revision reminders, a weekly review, XP and levels, streaks, earned free time, penalties for missed urgent tasks, and an istighfar counter. Dark look with pastel pink, blue and yellow accents. Also known as habit tracker, productivity RPG, Islamic habit tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#16131f;--card:#211c2e;--ink:#f4effa;--mute:#a99fbd;--line:#332b47;--teal:#a9cdf6;--teal2:#f5b3cf;--gold:#f8dc8c;--gold2:#f5b3cf;--red:#f4a0a6;--ok:#abe5c4;--on:#1b1726}
+:root{color-scheme:light;--bg:#FAF9FF;--card:#FFFFFF;--soft:#F5F3FC;--ink:#2A2538;--mute:#736E87;--line:#EAE6F8;--teal:#D6C6FF;--teal2:#B8DCFF;--gold:#FAD1E6;--gold2:#D6C6FF;--red:#F4A7C3;--ok:#B8DCFF;--on:#2A2538;--lavT:#5B468A;--blueT:#3B6E9C;--pinkT:#8F3D66;--roseT:#7A2444;--tagW:#DCE8FF;--tagS:#EDE2FF;--tagP:#FCE4F0;--shadow:0 10px 30px -18px #5B468A40}
+:root[data-theme=dark]{color-scheme:dark;--bg:#16131f;--card:#211c2e;--soft:#2a2440;--ink:#f4effa;--mute:#a99fbd;--line:#332b47;--lavT:#d9ccff;--blueT:#b8dcff;--pinkT:#f8c4dd;--roseT:#ffb3cb;--tagW:#2b3a55;--tagS:#3a2f5a;--tagP:#4a2c40;--shadow:0 10px 30px -18px #000}
 *{box-sizing:border-box}
-body{margin:0;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:90px}
+body{margin:0;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:160px}
 button{font:inherit;color:inherit;cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.wrap{max-width:760px;margin:0 auto;padding:14px}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
 </style>
 </head>
 <body>
 <style>
-header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.tabs{display:flex;gap:4px;max-width:760px;margin:0 auto;padding:8px 14px;overflow-x:auto}
-.tabs button{flex:1 0 auto;border:0;background:transparent;padding:9px 10px;border-radius:10px;color:var(--mute);font-weight:600}
-.tabs button.on{background:var(--teal);color:var(--on)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-.hero{display:flex;gap:14px;align-items:center}
-.ring{position:relative;width:92px;height:92px;flex:none}
+header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px;max-width:760px;margin:0 auto;padding:8px 16px 10px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:1 0 auto;border:0;background:transparent;padding:7px 12px;border-radius:99px;color:var(--mute);font-weight:600;font-size:14px}
+.tabs button.on{background:var(--teal);color:var(--lavT)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.hero{display:flex;gap:16px;align-items:center}
+.ring{position:relative;width:88px;height:88px;flex:none}
 .ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:20px}
-.hero h2{margin:0;font-size:17px}
-.bar{height:9px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:9px;transition:width .4s}
-.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.pill{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--line);color:var(--ink)}
-.pill.g{background:var(--gold);color:var(--on)}.pill.t{background:var(--teal);color:var(--on)}.pill.r{background:var(--red);color:var(--on)}
-.praise{margin:10px 0 0;color:var(--teal);font-weight:600}
-.sec h3{margin:0 0 6px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.hero h2{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em}
+.bar{height:8px;background:var(--soft);border-radius:9px;overflow:hidden;margin:7px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal2),var(--teal),var(--gold));border-radius:9px;transition:width .5s}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pill{font-size:12px;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--mute);font-weight:600}
+.pill.g{background:var(--gold);color:var(--pinkT)}.pill.t{background:var(--teal2);color:var(--blueT)}.pill.r{background:var(--red);color:var(--roseT)}
+.praise{margin:12px 0 0;color:var(--lavT);font-weight:600}
+.sec h3{margin:0 0 6px;font-size:15px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
 .sec h3 small{color:var(--mute);font-weight:500}
 .niyyah{font-size:12px;color:var(--mute);font-style:italic;margin:-2px 0 4px}
-.task{display:flex;align-items:center;gap:10px;padding:9px 4px;border-top:1px solid var(--line)}
-.task:first-of-type{border-top:0}
-.chk{width:26px;height:26px;border-radius:8px;border:2px solid var(--teal);background:transparent;flex:none;display:grid;place-items:center;color:var(--on);font-size:15px;padding:0}
+.task{display:flex;align-items:flex-start;gap:10px;padding:10px 8px;border-radius:14px;border:1px solid transparent}
+.task+.task{margin-top:2px}
+.task.running{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 18%,var(--card))}
+.task.risk{background:var(--gold)}.task.overdue{background:var(--red)}
+.chk{margin-top:1px;width:24px;height:24px;border-radius:8px;border:2px solid var(--teal);background:transparent;flex:none;display:grid;place-items:center;color:var(--lavT);font-size:14px;padding:0;font-weight:700}
 .chk.on{background:var(--teal)}
 .task .nm{flex:1;min-width:0}
-.task.done .nm span:first-child{text-decoration:line-through;color:var(--mute)}
-.xp{font-size:12px;color:var(--gold);font-weight:700;white-space:nowrap}
-.urg{font-size:11px;color:var(--red);font-weight:700}
-.ed{border:0;background:transparent;color:var(--mute);padding:4px 6px}
+.task.done .nm span:first-child{text-decoration:line-through;color:#B4AECB}
+.xp{font-size:12px;color:var(--lavT);font-weight:700;white-space:nowrap}
+.est{font-size:11px;padding:1px 7px;border-radius:99px;background:var(--soft);color:var(--mute);font-weight:600;white-space:nowrap}
+.urg{font-size:11px;color:var(--roseT);font-weight:700}
+.ed,.ic{border:0;background:transparent;color:var(--mute);padding:4px 6px;border-radius:10px;font-size:14px}
+.ic:hover,.ed:hover{background:var(--soft);color:var(--lavT)}
 .fab{position:fixed;bottom:14px;left:0;right:0;display:flex;gap:8px;justify-content:center;z-index:6;padding:0 8px}
-.fab button{border:0;border-radius:99px;padding:12px 16px;font-weight:700;box-shadow:0 4px 14px #0003}
-.b1{background:var(--teal);color:var(--on)}.b2{background:var(--gold);color:var(--on)}.b3{background:var(--ink);color:var(--bg)}
-.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px}
-.btn.p{background:var(--teal);color:var(--on);border-color:var(--teal)}
-.btn.d{color:var(--red)}
-.warn{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--card))}
-.warn h3{color:var(--red);margin:0 0 4px}
-.info{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 9%,var(--card))}
-.info h3{color:var(--teal);margin:0 0 4px}
-.tap{width:100%;margin-top:8px;padding:16px;border-radius:14px;border:0;background:var(--red);color:var(--on);font-size:18px;font-weight:700}
+.fab button{border:1px solid var(--line);border-radius:99px;padding:11px 15px;font-weight:700;box-shadow:var(--shadow);background:var(--card);color:var(--ink)}
+.b1{background:var(--teal)!important;color:var(--lavT)!important;border-color:var(--teal)!important}.b2{background:var(--teal2)!important;color:var(--blueT)!important;border-color:var(--teal2)!important}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 13px;font-weight:600;font-size:14px}
+.btn.p{background:var(--teal);color:var(--lavT);border-color:var(--teal)}
+.btn.b{background:var(--teal2);color:var(--blueT);border-color:var(--teal2)}
+.btn.d{color:var(--roseT)}
+.warn{border-color:var(--red);background:color-mix(in srgb,var(--gold) 45%,var(--card))}
+.warn h3{color:var(--roseT);margin:0 0 4px;font-size:15px}
+.info{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 16%,var(--card))}
+.info h3{color:var(--lavT);margin:0 0 4px;font-size:15px}
+.tap{width:100%;margin-top:8px;padding:16px;border-radius:14px;border:0;background:var(--red);color:var(--roseT);font-size:18px;font-weight:700}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .cal .h{font-size:11px;color:var(--mute);text-align:center}
-.cal button{aspect-ratio:1;border:1px solid var(--line);border-radius:10px;background:var(--card);position:relative;font-size:13px;padding:0}
-.cal button.sel{outline:2px solid var(--gold)}
+.cal button{aspect-ratio:1;border:1px solid var(--line);border-radius:12px;background:var(--card);position:relative;font-size:13px;padding:0}
+.cal button.sel{outline:2px solid var(--teal)}
 .cal button.td{border-color:var(--teal);font-weight:800}
 .cal button.x{visibility:hidden}
 .dot{position:absolute;left:6px;right:6px;bottom:5px;height:5px;border-radius:5px}
 .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
 .log{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);align-items:flex-start}
 .log:first-of-type{border-top:0}
-.muted{color:var(--mute)}.neg{color:var(--red)}.pos{color:var(--ok)}
-.pt{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center;font-size:12px}
-.pt div{padding:6px 2px;border-radius:10px;background:var(--bg)}
-.pt div.nx{background:var(--teal);color:var(--on)}
-.pt b{display:block;font-size:14px}
+.muted{color:var(--mute)}.neg{color:var(--roseT)}.pos{color:var(--blueT)}
 .wk{display:flex;gap:6px;align-items:flex-end;height:120px;margin-top:8px}
 .wk div{flex:1;text-align:center;font-size:11px;color:var(--mute);display:flex;flex-direction:column;justify-content:flex-end;height:100%}
-.wk i{display:block;border-radius:6px 6px 0 0;background:var(--teal2);min-height:3px}
+.wk i{display:block;border-radius:8px 8px 0 0;background:var(--teal2);min-height:3px}
 .stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
-.stat div{background:var(--bg);border-radius:12px;padding:10px}
+.stat div{background:var(--soft);border-radius:14px;padding:10px}
 .stat b{display:block;font-size:20px}
-#modal{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:20}
+#modal{position:fixed;inset:0;background:#2A253855;display:none;align-items:flex-end;justify-content:center;z-index:20}
 #modal.on{display:flex}
-#modal .box{background:var(--card);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px;max-height:90vh;overflow:auto}
-label{display:block;font-size:12px;color:var(--mute);margin:10px 0 3px}
-input,select,textarea{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#modal .box{background:var(--card);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px;max-height:90vh;overflow:auto}
+label{display:block;font-size:12px;color:var(--mute);margin:10px 0 3px;font-weight:600}
+input,select,textarea{width:100%;font:inherit;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 input[type=checkbox]{width:auto}
 .cats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.cats button{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 8px;font-weight:600}
-.cats button.on{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,var(--bg))}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:30;display:none;max-width:90%;text-align:center}
+.cats button{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 8px;font-weight:600}
+.cats button.on{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 25%,var(--bg))}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:14px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;z-index:30;display:none;max-width:90%;text-align:center;font-size:14px}
 .badge{display:inline-block;padding:6px 10px;border-radius:12px;border:1px solid var(--line);margin:3px;font-size:13px}
-.badge.on{background:var(--gold);color:var(--on);border-color:var(--gold)}.badge:not(.on){opacity:.5}
-h1{font-size:19px;margin:0}
-.brand{max-width:760px;margin:0 auto;padding:10px 14px 0;display:flex;justify-content:space-between;align-items:center}
+.badge.on{background:var(--gold);color:var(--pinkT);border-color:var(--gold)}.badge:not(.on){opacity:.5}
+h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.01em}
+.brand{max-width:760px;margin:0 auto;padding:12px 16px 0;display:flex;justify-content:space-between;align-items:center}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* capacity */
+.capRow{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.big{font-size:30px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.lbl{font-size:12px;color:var(--mute);font-weight:500;margin-top:4px}
+.capRow b{font-size:17px}
+.track{height:12px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:14px;display:flex}
+.seg{height:100%;transition:width .5s}
+.seg.done{background:color-mix(in srgb,var(--teal) 55%,var(--soft))}
+.seg.com{background:linear-gradient(90deg,var(--teal2),var(--teal),var(--gold))}
+.track.over .seg.com{background:var(--red)}
+.alert{margin-top:10px;padding:9px 13px;border-radius:12px;font-size:13px;font-weight:600}
+.alert.over{background:var(--red);color:var(--roseT)}.alert.warn2{background:var(--gold);color:var(--pinkT)}
+.freeRow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);flex-wrap:wrap}
+/* quick add */
+.add{box-shadow:var(--shadow);padding:12px}
+.addMain{display:flex;gap:8px}
+.addMain input{flex:1;border:0;background:transparent;font-size:16px;padding:8px 6px;outline:0}
+.addOpts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:8px;border-top:1px solid var(--line);margin-top:4px}
+.pill2{padding:5px 11px;border-radius:99px;font-size:13px;font-weight:600;background:var(--soft);color:var(--mute);border:0}
+.pill2.on{background:var(--teal2);color:var(--blueT)}
+.seg2{display:flex;background:var(--soft);border-radius:99px;padding:3px}
+.seg2 button{padding:5px 12px;border-radius:99px;font-size:13px;font-weight:600;color:var(--mute);border:0;background:none}
+.seg2 button.on{background:var(--teal);color:var(--lavT)}
+.mini{width:auto;padding:5px 9px;font-size:13px;border-radius:10px}
+input.mini[type=number]{width:72px}
+/* deadlines */
+.badge2{padding:2px 9px;border-radius:99px;font-weight:600;font-size:12px;white-space:nowrap}
+.b-due{background:var(--teal2);color:var(--blueT)}.b-soon{background:var(--gold);color:var(--pinkT)}.b-over{background:var(--red);color:var(--roseT)}
+.tag{background:var(--tagS);color:var(--lavT)}
+.warnTxt{font-size:12px;color:var(--pinkT);font-weight:600;margin-top:3px}
+.move{padding:4px 10px;border-radius:10px;background:var(--teal);color:var(--lavT);font-weight:700;font-size:12px;border:0}
+.meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px;font-size:12px}
+/* timer bar */
+.tbar{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);width:min(600px,calc(100% - 20px));background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--teal);border-radius:18px;padding:10px 14px;box-shadow:var(--shadow);display:none;z-index:7}
+.tbar.on{display:block}
+.tbar .tRow{display:flex;align-items:center;gap:10px}
+.tbar .tName{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.tbar .tClock{font-size:21px;font-weight:700}
+.tbar.over{border-color:var(--red)}.tbar.over .tClock{color:var(--roseT)}
+.tbar .tTrack{height:6px;border-radius:9px;background:var(--soft);margin-top:7px;overflow:hidden}
+.tbar .tTrack i{display:block;height:100%;background:linear-gradient(90deg,var(--teal2),var(--teal));transition:width 1s linear}
+.tbar.over .tTrack i{background:var(--red)}
+.tbar .tSub{font-size:12px;color:var(--mute);margin-top:3px}
+.tbar .tb{padding:6px 11px;border-radius:11px;background:var(--teal);color:var(--lavT);font-weight:700;font-size:13px;border:0}
+.tbar .tb.alt{background:var(--soft);color:var(--mute)}
 </style>
 
 <header class="top">
@@ -97,6 +147,7 @@ h1{font-size:19px;margin:0}
   <nav class="tabs" id="tabs"></nav>
 </header>
 <main class="wrap" id="view"></main>
+<div class="tbar" id="tbar"></div>
 <div class="fab" id="fab"></div>
 <div id="modal"><div class="box" id="box"></div></div>
 <div id="toast"></div>
@@ -147,15 +198,15 @@ function defaultCfg(){
     v:2,
     sections:[{id:'isl',name:'Islamic',icon:'🕌',worship:true},{id:'study',name:'Study',icon:'📚'},{id:'daily',name:'General daily',icon:'☀️'}],
     tasks:[
-      t('isl','Morning adhkar',WORSHIP_XP,{anchor:'fajr',off:20}),t('isl','Evening adhkar',WORSHIP_XP,{anchor:'asr',off:20}),
-      t('isl','Read at least one ayah of Quran',WORSHIP_XP),
-      t('isl',"Read about one of Allah's names / learn something Islamic",WORSHIP_XP),
-      t('study','Study block 1',15),t('study','Study block 2',15),
-      t('daily','Plan tomorrow',10)
+      t('isl','Morning adhkar',WORSHIP_XP,{anchor:'fajr',off:20,min:10}),t('isl','Evening adhkar',WORSHIP_XP,{anchor:'asr',off:20,min:10}),
+      t('isl','Read at least one ayah of Quran',WORSHIP_XP,{min:10}),
+      t('isl',"Read about one of Allah's names / learn something Islamic",WORSHIP_XP,{min:15}),
+      t('study','Study block 1',15,{min:60}),t('study','Study block 2',15,{min:60}),
+      t('daily','Plan tomorrow',10,{min:10})
     ],
     revs:[],
-    settings:{ist:25,baseFree:30,quietFrom:23,quietTo:6,checkins:true,checkMode:'prayers',checkEvery:3,loc:{lat:23.8103,lng:90.4125,tz:6,asr:2},makeupMin:60,sleepMode:'regular',bedFrom:'21:00',bedTarget:'23:00',awakeHours:16,fajrWake:true,bedNudge:true},
-    trip:null,trips:[],makeup:{debt:0,total:0},sleep:{on:false,start:0,lastWake:0}
+    settings:{ist:25,baseFree:30,quietFrom:23,quietTo:6,checkins:true,checkMode:'prayers',checkEvery:3,loc:{lat:23.8103,lng:90.4125,tz:6,asr:2},makeupMin:60,capMode:'midnight',dailyHours:6,theme:'light',sleepMode:'regular',bedFrom:'21:00',bedTarget:'23:00',awakeHours:16,fajrWake:true,bedNudge:true},
+    trip:null,trips:[],makeup:{debt:0,total:0},sleep:{on:false,start:0,lastWake:0},dls:[],focus:null,freeT:null
   };
 }
 function migrate(c){
@@ -167,6 +218,8 @@ function migrate(c){
   if(!c.trips){c.trips=[];c.trip=c.trip||null;ch=true}
   if(!c.makeup){c.makeup={debt:0,total:0};ch=true}
   if(!c.sleep){c.sleep={on:false,start:0,lastWake:0};ch=true}
+  if(!c.dls){c.dls=[];c.focus=null;c.freeT=null;ch=true}
+  if(!c.v3){const M={'Morning adhkar':10,'Evening adhkar':10,'Read at least one ayah of Quran':10,"Read about one of Allah's names / learn something Islamic":15,'Study block 1':60,'Study block 2':60,'Plan tomorrow':10};c.tasks.forEach(t=>{if(t.min==null)t.min=M[t.name]||0});c.v3=true;ch=true}
   if(!c.v||c.v<2){
     c.sections.forEach(x=>{if(x.id==='isl')x.worship=true});
     c.tasks.forEach(t=>{
@@ -181,7 +234,7 @@ function migrate(c){
 }
 const isWorship=(t,c=cfg)=>!!c.sections.find(s=>s.id===t.sec)?.worship;
 const newDay=k=>({date:k,done:{},pen:{},logs:[],ist:{need:0,done:0,reward:0},bonus:0,fin:false,rev:{},outs:[],asked:[],sleeps:[]});
-function day(k){const d=days[k]||(days[k]=newDay(k));d.rev=d.rev||{};d.outs=d.outs||[];d.asked=d.asked||[];d.sleeps=d.sleeps||[];return d}
+function day(k){const d=days[k]||(days[k]=newDay(k));d.rev=d.rev||{};d.outs=d.outs||[];d.asked=d.asked||[];d.sleeps=d.sleeps||[];d.spent=d.spent||{};d.dlx=d.dlx||{};return d}
 function save(k){schedAll();dirtyDays.add(k);clearTimeout(save.t);save.t=setTimeout(flush,350)}
 function saveCfg(){schedAll();clearTimeout(saveCfg.t);saveCfg.t=setTimeout(()=>store?.putCfg(cfg),350)}
 async function flush(){const ks=[...dirtyDays];dirtyDays.clear();for(const k of ks){try{await store.putDay(days[k])}catch(e){}}}
@@ -229,18 +282,125 @@ function taskTime(t,k){return t.anchor?fromMin(toMin(prayers(k)[t.anchor])+(t.of
 
 /* ---------- game logic ---------- */
 const applicable=k=>cfg.tasks.filter(t=>t.date?t.date===k:(t.from<=k&&(!t.end||k<t.end)));
+const pulledOn=k=>(cfg.dls||[]).filter(x=>x.pulled===k);
 function pct(k){
-  const ts=applicable(k);if(!ts.length)return 0;const d=days[k];
-  return Math.round(ts.filter(t=>d&&d.done[t.id]!=null).length/ts.length*100);
+  const ts=applicable(k),pl=pulledOn(k),n=ts.length+pl.length;if(!n)return 0;const d=days[k];
+  return Math.round((ts.filter(t=>d&&d.done[t.id]!=null).length+pl.filter(x=>x.done).length)/n*100);
 }
 function dayXP(k){
   const d=days[k];if(!d)return 0;
-  return sum(d.done)+(d.bonus||0)-sum(d.pen)+d.logs.reduce((a,l)=>a+l.xp,0)+(d.ist.reward||0)+sum(d.rev)+(d.outs||[]).reduce((a,o)=>a+(o.xp||0),0)+(d.sleepXP||0)+(d.mk||0);
+  return sum(d.done)+(d.bonus||0)-sum(d.pen)+d.logs.reduce((a,l)=>a+l.xp,0)+(d.ist.reward||0)+sum(d.rev)+(d.outs||[]).reduce((a,o)=>a+(o.xp||0),0)+(d.sleepXP||0)+(d.mk||0)+sum(d.dlx);
 }
 const totalXP=()=>Math.max(0,Object.keys(days).reduce((a,k)=>a+dayXP(k),0));
 const levelOf=x=>Math.floor(Math.sqrt(x/40))+1;
 const lvlStart=l=>40*(l-1)*(l-1);
 function streak(){let k=todayKey(),n=0,g=0;if(pct(k)<70)k=addDays(k,-1);while(g++<500){if(pct(k)>=70)n++;else if(!tripOn(k))break;k=addDays(k,-1)}return n}
+/* ---------- capacity ---------- */
+const fmtH=m=>{m=Math.round(m);const s=m<0?'−':'';m=Math.abs(m);const h=Math.floor(m/60),mm=m%60;return s+(h?`${h}h${mm?' '+mm+'m':''}`:`${mm}m`)};
+const fmtClock=s=>{const neg=s<0;s=Math.abs(Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (neg?'+':'')+(h?h+':'+pad(m):pad(m))+':'+pad(x)};
+const fmtDue=iso=>{const d=new Date(iso);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+', '+hhmm(d)};
+function capEnd(){
+  const s=cfg.settings,e=new Date();
+  if(s.capMode==='bedtime'&&s.sleepMode==='regular'){const [h,m]=s.bedTarget.split(':').map(Number);e.setHours(h,m,0,0);if(h<6)e.setDate(e.getDate()+1);return e}
+  e.setHours(24,0,0,0);return e;
+}
+const capLabel=()=>cfg.settings.capMode==='hours'?`available (of ${cfg.settings.dailyHours}h)`:cfg.settings.capMode==='bedtime'&&cfg.settings.sleepMode==='regular'?`left until bedtime ${cfg.settings.bedTarget}`:'left until midnight (24:00)';
+function spentOn(id){const d=days[todayKey()],F=cfg.focus;let s=(d?.spent?.[id]||0);const x=(cfg.dls||[]).find(x=>x.id===id);if(x)s=x.spent||0;if(F&&F.id===id&&!F.paused)s+=(Date.now()-F.since)/1000;return s}
+function capacity(){
+  const k=todayKey(),d=days[k];
+  const items=[...applicable(k).map(t=>({id:t.id,min:t.min||0,done:d?.done?.[t.id]!=null})),...pulledOn(k).map(x=>({id:x.id,min:x.min||0,done:x.done}))];
+  const doneMin=items.filter(i=>i.done).reduce((a,i)=>a+i.min,0);
+  const com=items.filter(i=>!i.done).reduce((a,i)=>a+Math.max(0,i.min-spentOn(i.id)/60),0);
+  const noEst=items.filter(i=>!i.done&&!i.min).length;
+  const avail=cfg.settings.capMode==='hours'?Math.max(0,cfg.settings.dailyHours*60-doneMin):Math.max(0,(capEnd()-Date.now())/60000);
+  return {avail,com,doneMin,unplanned:avail-com,over:com>avail,noEst};
+}
+function countdown(due){
+  const ms=new Date(due)-Date.now();
+  if(ms<=0)return {txt:'Overdue',cls:'b-over',ms};
+  const m=Math.floor(ms/60000),hh=Math.floor(m/60),dd=Math.floor(hh/24);
+  return {txt:dd>=2?`Due in ${dd} days`:hh>=1?`Due in ${hh}h ${m%60}m`:`Due in ${m}m`,cls:ms<24*3600e3?'b-soon':'b-due',ms};
+}
+function workableBefore(due){
+  const now=new Date(),d=new Date(due);if(d<=now)return 0;
+  const c=capacity(),endT=capEnd();
+  const todayPart=Math.min(Math.max(0,c.unplanned),Math.max(0,(Math.min(d,endT)-now)/60000));
+  const tm=new Date(now);tm.setHours(24,0,0,0);
+  const full=Math.max(0,Math.floor((d-tm)/864e5)),part=d>tm?Math.min(cfg.settings.dailyHours*60,((d-tm)%864e5)/60000):0;
+  return todayPart+full*cfg.settings.dailyHours*60+part;
+}
+function dlRisk(x){
+  if(x.done)return null;const left=Math.max(0,(x.min||0)-(x.spent||0)/60),cd=countdown(x.due);
+  if(cd.ms<=0)return {lvl:'overdue',msg:'Past its deadline'};
+  if(!left)return null;
+  if(left>cd.ms/60000)return {lvl:'risk',msg:`Needs ${fmtH(left)} but only ${fmtH(cd.ms/60000)} remain on the clock`};
+  const w=workableBefore(x.due);if(left>w)return {lvl:'risk',msg:`Needs ${fmtH(left)}; your capacity before the deadline is ${fmtH(w)}`};
+  return null;
+}
+const dlXP=min=>Math.max(10,Math.min(60,10+Math.round((min||0)/6/5)*5));
+/* ---------- focus timer ---------- */
+const itemOf=F=>F.kind==='dl'?cfg.dls.find(x=>x.id===F.id):cfg.tasks.find(t=>t.id===F.id);
+function fCommit(){
+  const F=cfg.focus;if(!F||F.paused)return;const s=(Date.now()-F.since)/1000;F.acc+=s;F.since=Date.now();
+  if(F.kind==='dl'){const x=cfg.dls.find(x=>x.id===F.id);if(x)x.spent=(x.spent||0)+s}
+  else{const d=day(todayKey());d.spent[F.id]=(d.spent[F.id]||0)+s;save(todayKey())}
+}
+function startFocus(kind,id){
+  if(cfg.freeT)stopFree(true);
+  if(cfg.focus&&cfg.focus.id!==id)endFocus(false,true);
+  if(!cfg.focus)cfg.focus={kind,id,since:Date.now(),paused:false,acc:0};
+  else if(cfg.focus.paused){cfg.focus.paused=false;cfg.focus.since=Date.now()}
+  else{fCommit();cfg.focus.paused=true}
+  saveCfg();render();
+}
+function catFor(it){const s=cfg.sections.find(x=>x.id===it?.sec);return s?.worship?'islamic':/study|class|revis/i.test((s?.name||'')+' '+(it?.name||''))?'study':'useful'}
+function endFocus(markDone,quiet){
+  const F=cfg.focus;if(!F)return;fCommit();cfg.focus=null;const it=itemOf(F),min=Math.round(F.acc/60);let msg='';
+  if(it&&min>=5){const r=addLog(todayKey(),catFor(it),min,'Timed: '+it.name);msg=` · logged ${min} min (${r.xp>=0?'+':''}${r.xp} XP)`}
+  if(markDone&&it)markDoneItem(F.kind,it);
+  saveCfg();if(!quiet){render();toast((markDone?'Done':'Timer stopped')+msg)}
+}
+function markDoneItem(kind,it){
+  const k=todayKey();
+  if(kind==='dl'){if(!it.done){it.done=true;it.doneAt=Date.now();it.doneDay=k;day(k).dlx[it.id]=it.xp;save(k)}saveCfg()}
+  else{const d=day(k);if(d.done[it.id]==null){d.done[it.id]=it.xp;save(k)}}
+}
+/* ---------- free-time timer ---------- */
+function freeLeftLive(){const b=free(todayKey()).left;return cfg.freeT?b-(Date.now()-cfg.freeT.start)/60000:b}
+function startFree(){
+  const k=todayKey(),d=day(k);
+  if(d.ist.need>d.ist.done){toast('Finish your istighfar first.');return}
+  if(free(k).left<=0){toast('No free time left today. Finish tasks to earn more.');return}
+  if(cfg.focus)endFocus(false,true);
+  cfg.freeT={start:Date.now(),warned:false};saveCfg();render();toast(`Enjoy. You have ${free(k).left} min of free time.`);
+}
+function stopFree(quiet){
+  const F=cfg.freeT;if(!F)return;cfg.freeT=null;
+  const min=Math.max(1,Math.round((Date.now()-F.start)/60000)),r=addLog(todayKey(),'rest',min,'Free time (timer)');
+  saveCfg();if(!quiet){render();toastXP(r.xp,`${min} min free time`)}
+}
+let barMode='';
+function tickBar(){
+  const el=$('#tbar');if(!cfg||!el)return;
+  const F=cfg.focus,R=cfg.freeT,mode=R?'free':F?'focus':'';
+  if(mode!==barMode){barMode=mode;el.className='tbar'+(mode?' on':'');
+    el.innerHTML=mode?`<div class="tRow"><div class="tName" id="bN"></div><div class="tClock num" id="bC"></div>${mode==='focus'?'<button class="tb" data-act="fpause" id="bP">Pause</button><button class="tb alt" data-act="fdone">Done</button><button class="tb alt" data-act="fstop" aria-label="Stop">✕</button>':'<button class="tb" data-act="freestop">Stop</button>'}</div><div class="tTrack"><i id="bF"></i></div><div class="tSub num" id="bS"></div>`:''}
+  if(!mode)return;
+  if(mode==='free'){
+    const total=free(todayKey()).left,el2=(Date.now()-R.start)/60000,left=total-el2,over=left<0;
+    el.classList.toggle('over',over);$('#bN').textContent='🎮 Free time';$('#bC').textContent=fmtClock(left*60);
+    $('#bF').style.width=Math.min(100,total>0?el2/total*100:100)+'%';
+    $('#bS').textContent=over?`Over by ${fmtH(-left)} · every 15 min over costs 5 XP`:`${fmtH(el2)} used of ${fmtH(total)}`;
+    if(over&&!R.warned){R.warned=true;saveCfg();notify('Free time is up. Stop now: every 15 min over costs 5 XP.')}
+  }else{
+    const it=itemOf(F);if(!it){cfg.focus=null;saveCfg();return}
+    const spent=spentOn(F.id),est=(it.min||0)*60,left=est-spent,over=est&&left<0;
+    el.classList.toggle('over',!!over);$('#bN').textContent=(F.paused?'⏸ ':'⏱ ')+it.name;
+    $('#bC').textContent=est?fmtClock(left):fmtClock(-spent).replace('+','');
+    $('#bF').style.width=(est?Math.min(100,spent/est*100):0)+'%';$('#bP').textContent=F.paused?'Resume':'Pause';
+    $('#bS').textContent=est?`${fmtH(spent/60)} spent of ${fmtH(it.min)} estimated${over?' · over estimate':''}`:`${fmtH(spent/60)} spent · no estimate set`;
+  }
+}
 /* ---------- trips ---------- */
 const allTrips=()=>[...(cfg.trips||[]),...(cfg.trip?[cfg.trip]:[])];
 const tripOn=k=>!!cfg&&allTrips().some(t=>t.start<=k&&k<=t.end);
@@ -304,6 +464,10 @@ function sweep(){
     if(k<tk&&!d.fin){const p=pct(k);d.bonus=p>=100?30:p>=80?15:0;
       if(tripOn(k)&&p===0&&!d.excused){d.excused=true;cfg.makeup.debt+=cfg.settings.makeupMin;cfg.makeup.total+=cfg.settings.makeupMin;saveCfg()}
       d.fin=true;save(k);changed=true}
+  }
+  for(const x of cfg.dls||[]){
+    if(x.pulled&&x.pulled<tk&&!x.done){x.pulled=tk;saveCfg();changed=true}
+    if(!x.done&&!x.pen&&new Date(x.due)<now){x.pen=true;const d=day(tk);d.pen['dl_'+x.id]=Math.round(x.xp*1.5);save(tk);saveCfg();changed=true;notify(`Deadline missed: "${x.name}" (−${Math.round(x.xp*1.5)} XP)`)}
   }
   if(cfg.trip&&cfg.trip.end<tk){
     const t=cfg.trip;cfg.trips.push(t);cfg.trip=null;saveCfg();changed=true;
@@ -418,9 +582,12 @@ async function schedNow(){
       const base=(cfg.sleep.lastWake||now)+cfg.settings.awakeHours*3600e3;
       for(let j=0;j<8;j++)add(base+j*30*60e3,j?'Still awake?':'Time to sleep',`You've been awake about ${cfg.settings.awakeHours+j/2} hours. Sleep, then tap "Sleep" in the app.`,{type:'bed'});
     }
+    for(const x of cfg.dls||[]){if(x.done)continue;const due=new Date(x.due).getTime();
+      add(due-24*3600e3,'Deadline tomorrow',`${x.name} · due ${fmtDue(x.due)}`);add(due-3*3600e3,'Deadline in 3 hours',x.name);add(due,'Deadline now',x.name)}
+    if(cfg.freeT){const end=cfg.freeT.start+free(todayKey()).left*60e3;add(end-5*60e3,'5 minutes of free time left','Start wrapping up.',{},true);add(end,'Free time is up','Stop now: every 15 min over costs 5 XP.',{},true)}
     if(out)add(out.o.back,'Time to head back',`You said you'd be back from ${out.o.where} now. Tap when you're home.`,{type:'back'});
     list.sort((a,b)=>a.at-b.at);
-    const ns=list.slice(0,60).map((n,i)=>({id:i+1,title:n.title,body:n.body,channelId:'iq',smallIcon:'ic_stat_icon',iconColor:'#f5b3cf',extra:n.extra,schedule:{at:new Date(n.at),allowWhileIdle:true}}));
+    const ns=list.slice(0,60).map((n,i)=>({id:i+1,title:n.title,body:n.body,channelId:'iq',smallIcon:'ic_stat_icon',iconColor:'#D6C6FF',extra:n.extra,schedule:{at:new Date(n.at),allowWhileIdle:true}}));
     if(ns.length)await LN.schedule({notifications:ns});
   }catch(err){console.warn('schedule failed',err)}
 }
@@ -440,24 +607,29 @@ async function checkUpdate(){
 function PTclear(){for(const k in PT)delete PT[k]}
 function render(){
   if(!cfg)return;
-  $('#tabs').innerHTML=[['today','Today'],['cal','Calendar'],['log','Log'],['week','Weekly review'],['rew','Rewards'],['set','Settings']]
+  document.documentElement.dataset.theme=cfg.settings.theme||'light';
+  $('#tabs').innerHTML=[['today','Today'],['dl','Deadlines'],['cal','Calendar'],['log','Log'],['week','Weekly review'],['rew','Rewards'],['set','Settings']]
     .map(([k,l])=>`<button class="${tab===k?'on':''}" data-tab="${k}">${l}</button>`).join('');
   $('#fab').innerHTML=`<button class="b2" data-act="log">⏱ Log</button><button class="b3" data-act="${activeOut()?'back':'out'}">${activeOut()?"🏠 Back":'🚪 Out'}</button><button class="b3" data-act="${cfg.sleep.on?'wake':'sleep'}">${cfg.sleep.on?'☀️ Awake':'😴 Sleep'}</button><button class="b1" data-act="addtask">＋</button>`;
   $('#sync').textContent='';
-  $('#view').innerHTML=({today:vToday,cal:vCal,log:vLog,week:vWeek,rew:vRew,set:vSet}[tab])();
-  updateTray();
+  $('#view').innerHTML=({today:vToday,dl:vDl,cal:vCal,log:vLog,week:vWeek,rew:vRew,set:vSet}[tab])();
+  updateTray();barMode='';tickBar();
 }
 function taskRow(t,k,editable){
   const d=days[k],on=d&&d.done[t.id]!=null,pen=d&&d.pen[t.id]!=null,tt=taskTime(t,k),w=isWorship(t);
   const when=tt?(t.anchor?`${tt} (${PNAME[t.anchor]}${t.off?(t.off>0?' +':' ')+t.off+'m':''})`:tt):'';
-  return `<div class="task ${on?'done':''}">
+  const run=cfg.focus?.id===t.id;
+  return `<div class="task ${on?'done':''} ${run?'running':''}">
     <button class="chk ${on?'on':''}" ${editable?`data-act="toggle" data-id="${t.id}"`:'disabled'}>${on?'✓':''}</button>
     <div class="nm"><span>${esc(t.name)}</span>${t.urgent&&!w?` <span class="urg">⚡ urgent · by ${esc(when)}</span>`:when?` <span class="muted">· ${esc(when)}</span>`:''}${pen?' <span class="urg">missed −'+d.pen[t.id]+'</span>':''}</div>
-    <span class="xp">${t.xp} XP</span>
+    ${t.min?`<span class="est num">${fmtH(t.min)}</span>`:''}<span class="xp">${t.xp} XP</span>
+    ${editable&&!on?`<button class="ic" data-act="focus" data-kind="task" data-id="${t.id}" aria-label="Start timer">${run&&!cfg.focus.paused?'❚❚':'▶'}</button>`:''}
     ${editable?`<button class="ed" data-act="edit" data-id="${t.id}">✎</button>`:''}</div>`;
 }
 function sectionsHTML(k,editable){
   let h='';const ts=applicable(k),only=ts.filter(t=>t.date===k),dn=l=>l.filter(t=>days[k]?.done[t.id]!=null).length;
+  const pl=pulledOn(k);
+  if(pl.length)h+=`<div class="card sec"><h3>⏳ From deadlines <small>${pl.filter(x=>x.done).length}/${pl.length}</small></h3>${pl.map(x=>dlRow(x,'today')).join('')}</div>`;
   if(only.length)h+=`<div class="card sec"><h3>📌 Only this day <small>${dn(only)}/${only.length}</small></h3>${only.map(t=>taskRow(t,k,editable)).join('')}</div>`;
   for(const s of cfg.sections){
     const list=ts.filter(t=>!t.date&&t.sec===s.id);if(!list.length)continue;
@@ -512,6 +684,55 @@ function tripBanner(){
     h+=`<div class="card warn"><h3>Catch-up after your trip</h3><div><b>${m.debt} min</b> of study or useful work left. Free time is <b>halved</b> until it's done. Finishing gives +20 XP.</div><div class="bar"><i style="width:${m.total?done/m.total*100:0}%"></i></div></div>`}
   return h;
 }
+function dlRow(x,where){
+  const r=dlRisk(x),cd=countdown(x.due),run=cfg.focus?.id===x.id,sec=cfg.sections.find(s=>s.id===x.sec);
+  return `<div class="task ${x.done?'done':''} ${r?r.lvl:''} ${run?'running':''}">
+    <button class="chk ${x.done?'on':''}" data-act="dltoggle" data-id="${x.id}">${x.done?'✓':''}</button>
+    <div class="nm"><span>${esc(x.name)}</span>
+      <div class="meta">${x.min?`<span class="est num">${fmtH(x.min)}${x.spent>=60?' · '+fmtH(x.spent/60)+' done':''}</span>`:''}${sec?`<span class="badge2 tag">${esc(sec.icon)} ${esc(sec.name)}</span>`:''}${!x.done?`<span class="badge2 ${cd.cls} num">${cd.txt}</span>`:''}<span class="muted num">${esc(fmtDue(x.due))}</span></div>
+      ${r?`<div class="warnTxt">⚠ ${esc(r.msg)}</div>`:''}
+      <div class="meta" style="margin-top:6px"><span class="xp">${x.xp} XP</span>
+    ${!x.done?`<button class="ic" data-act="focus" data-kind="dl" data-id="${x.id}" aria-label="Start timer">${run&&!cfg.focus.paused?'❚❚ Pause':'▶ Timer'}</button>`:''}
+    ${!x.done&&where==='dl'&&x.pulled!==todayKey()?`<button class="move" data-act="pull" data-id="${x.id}">Move to Today</button>`:''}
+    ${!x.done&&where==='dl'&&x.pulled===todayKey()?`<span class="muted">in today’s plan</span>`:''}
+    ${!x.done&&where==='today'?`<button class="ic" data-act="unpull" data-id="${x.id}">↩ Back to deadlines</button>`:''}
+    <button class="ed" data-act="dledit" data-id="${x.id}" aria-label="Edit">✎</button></div></div></div>`;
+}
+function capHTML(){
+  const c=capacity(),total=Math.max(c.doneMin+c.avail,c.doneMin+c.com,1),f=free(todayKey()),ft=cfg.freeT;
+  return `<div class="card"><div class="capRow">
+    <div><div class="big num">${fmtH(c.avail)}</div><div class="lbl">${capLabel()}</div></div>
+    <div><b class="num">${fmtH(c.com)}</b><div class="lbl">planned, unfinished</div></div>
+    <div><b class="num ${c.over?'neg':''}">${fmtH(c.unplanned)}</b><div class="lbl">unplanned</div></div>
+    <div><b class="num">${fmtH(c.doneMin)}</b><div class="lbl">done</div></div></div>
+    <div class="track ${c.over?'over':''}"><div class="seg done" style="width:${c.doneMin/total*100}%"></div><div class="seg com" style="width:${Math.min(c.com,total-c.doneMin)/total*100}%"></div></div>
+    ${c.over?`<div class="alert over">Overbooked by ${fmtH(c.com-c.avail)}. Move a task to another day or cut its estimate.</div>`:c.avail>0&&c.unplanned<c.avail*0.15?`<div class="alert warn2">Almost full: only ${fmtH(c.unplanned)} unplanned.</div>`:''}
+    ${c.noEst?`<div class="muted" style="font-size:12px;margin-top:8px">${c.noEst} open task${c.noEst>1?'s have':' has'} no time estimate and ${c.noEst>1?'are':'is'} not counted. Tap ✎ to add one.</div>`:''}
+    <div class="freeRow"><div><b class="num">🎮 ${ft?Math.round(freeLeftLive()):f.left} min</b> <span class="muted">free time left today</span></div>
+    <button class="btn ${ft?'d':'b'}" data-act="${ft?'freestop':'freestart'}">${ft?'■ Stop free time':'▶ Start free time'}</button></div></div>`;
+}
+let qa={type:'today',min:30,sec:''};
+function qaHTML(){
+  const sec=qa.sec||cfg.sections.find(s=>/study/i.test(s.name))?.id||cfg.sections[0]?.id;
+  return `<form class="card add" id="qa" autocomplete="off"><div class="addMain"><input id="qaT" placeholder="Quick add a task… press Enter" aria-label="Task title"><button class="btn p" type="submit">Add</button></div>
+  <div class="addOpts"><span id="qaMins">${[15,30,60,120].map(m=>`<button type="button" class="pill2 ${qa.min===m?'on':''}" data-qmin="${m}">${fmtH(m)}</button>`).join(' ')}</span><input id="qaM" class="mini num" type="number" min="5" step="5" placeholder="min" aria-label="Custom minutes">
+  <div class="seg2" id="qaType"><button type="button" class="${qa.type==='today'?'on':''}" data-qtype="today">Today</button><button type="button" class="${qa.type==='deadline'?'on':''}" data-qtype="deadline">Deadline</button></div>
+  <input id="qaD" class="mini" type="datetime-local" aria-label="Deadline" style="${qa.type==='deadline'?'':'display:none'}">
+  <select id="qaS" class="mini" aria-label="Section">${cfg.sections.map(s=>`<option value="${s.id}" ${sec===s.id?'selected':''}>${esc(s.icon)} ${esc(s.name)}</option>`).join('')}</select></div></form>`;
+}
+function dlSummary(){
+  const open=(cfg.dls||[]).filter(x=>!x.done).sort((a,b)=>a.due<b.due?-1:1);if(!open.length)return '';
+  const n=open[0],risk=open.filter(dlRisk).length,cd=countdown(n.due);
+  return `<div class="card" style="cursor:pointer" data-tab="dl"><div class="row"><div><b>⏳ Next deadline:</b> ${esc(n.name)}<div class="meta"><span class="badge2 ${cd.cls} num">${cd.txt}</span>${risk?`<span class="badge2 b-soon">${risk} at risk</span>`:''}<span class="muted">${open.length} open</span></div></div><span class="muted">›</span></div></div>`;
+}
+function vDl(){
+  qa.type='deadline';
+  const L=[...(cfg.dls||[])].sort((a,b)=>(a.done-b.done)||(a.due<b.due?-1:1)),open=L.filter(x=>!x.done),risk=open.filter(dlRisk).length;
+  return `${qaHTML()}<div class="card sec"><h3>⏳ Deadlines &amp; countdown radar <small>${open.length} open${risk?` · ${risk} at risk`:''}</small></h3>
+  <p class="muted" style="font-size:12px;margin:0 0 6px">Pink = can't fit before the deadline at your current pace. Finishing gives the XP shown; missing the deadline costs 1.5× it.</p>
+  ${L.length?L.map(x=>dlRow(x,'dl')).join(''):'<p class="muted">No deadlines yet. Switch quick-add to “Deadline” to add one.</p>'}</div>
+  <div class="card"><label>Daily hours you can work on future days (used for at-risk warnings)</label><input type="number" min="1" max="16" step="0.5" data-set="dailyHours" value="${cfg.settings.dailyHours}"></div>`;
+}
 function vToday(){
   const k=todayKey(),p=pct(k),x=totalXP(),l=levelOf(x),a=lvlStart(l),b=lvlStart(l+1),f=free(k),C=2*Math.PI*38;
   return `<div class="card"><div class="hero">
@@ -519,8 +740,8 @@ function vToday(){
     <div style="flex:1"><h2>Level ${l} · ${TITLES[Math.min(l-1,TITLES.length-1)]}</h2>
     <div class="bar"><i style="width:${Math.min(100,(x-a)/(b-a)*100)}%"></i></div>
     <div class="muted" style="font-size:12px">${x} XP · ${b-x} to level ${l+1}</div>
-    <div class="pills"><span class="pill g">🔥 ${streak()}-day streak</span><span class="pill ${f.left<0?'r':'t'}">🎮 free time ${f.left} min</span><span class="pill">today ${dayXP(k)>=0?'+':''}${dayXP(k)} XP</span></div></div></div>
-    <p class="praise">${praise(p)}</p></div>${updBanner()}${sleepBanner()}${tripBanner()}${outBanner()}${istBanner()}${ptHTML(k)}${sectionsHTML(k,true)}${revHTML(k)}
+    <div class="pills"><span class="pill g">🔥 ${streak()}-day streak</span><span class="pill">today ${dayXP(k)>=0?'+':''}${dayXP(k)} XP</span></div></div></div>
+    <p class="praise">${praise(p)}</p></div>${updBanner()}${sleepBanner()}${tripBanner()}${outBanner()}${istBanner()}${capHTML()}${qaHTML()}${dlSummary()}${ptHTML(k)}${sectionsHTML(k,true)}${revHTML(k)}
     <div class="row"><span><button class="btn" data-act="addsec">＋ New section</button> ${cfg.trip?'':'<button class="btn" data-act="trip">✈️ Plan a trip</button>'}</span><span class="muted" style="font-size:12px">${new Date().toDateString()}</span></div>`;
 }
 function vCal(){
@@ -609,6 +830,10 @@ function vSet(){
   const exact=LN&&lnPerm==='granted'?(lnExact==='granted'?' <span class="pill t">Exact timing on</span>':' <button class="btn" data-act="exact">Allow exact timing</button>'):'';
   return `<div class="card"><b>Reminders</b>
   <p class="muted">Reminders are scheduled ahead for the next 3 days and fire even when the app is closed. Open the app at least once every couple of days to keep them topped up. On Samsung, set Settings → Apps → Ihsan Quest → Battery → <b>Unrestricted</b>, or reminders can arrive late.</p>${nState}${exact}</div>
+  <div class="card"><b>Look &amp; day</b>
+  <label>Theme</label><select data-set="theme"><option value="light" ${s.theme!=='dark'?'selected':''}>Light pastel</option><option value="dark" ${s.theme==='dark'?'selected':''}>Dark pastel</option></select>
+  <label>Capacity counts the hours left until</label><select data-set="capMode"><option value="midnight" ${s.capMode==='midnight'?'selected':''}>Midnight (my day is 00:00–24:00)</option><option value="bedtime" ${s.capMode==='bedtime'?'selected':''}>My bedtime target</option><option value="hours" ${s.capMode==='hours'?'selected':''}>A fixed number of hours per day</option></select>
+  <label>Hours per day I can work</label><input type="number" min="1" max="16" step="0.5" data-set="dailyHours" value="${s.dailyHours}"></div>
   <div class="card"><b>Check-ins</b>
   <label><input type="checkbox" data-set="checkins" ${s.checkins?'checked':''}> Ask me what I did</label>
   <label>When</label><select data-set="checkMode"><option value="prayers" ${s.checkMode==='prayers'?'selected':''}>After Dhuhr, Asr, Maghrib, Isha + before sleep (5/day)</option><option value="hours" ${s.checkMode==='hours'?'selected':''}>Every few hours</option></select>
@@ -643,6 +868,7 @@ function taskModal(id,dateDefault){
   <label>Section</label><select id="f-sec">${cfg.sections.map(s=>`<option value="${s.id}" ${t?.sec===s.id?'selected':''}>${esc(s.icon)} ${esc(s.name)}</option>`).join('')}</select>
   <label>Repeats</label><select id="f-rep"><option value="daily" ${only?'':'selected'}>Every day</option><option value="date" ${only?'selected':''}>Only on one day</option></select>
   <div id="f-datewrap" style="${only?'':'display:none'}"><label>Day</label><input id="f-date" type="date" value="${esc(t?.date||dateDefault||todayKey())}"></div>
+  <label>Estimated time</label><select id="f-min">${[0,5,10,15,20,30,45,60,90,120,180].map(n=>`<option value="${n}" ${((t?.min)||0)===n?'selected':''}>${n?fmtH(n):'No estimate'}</option>`).join('')}</select>
   <div id="f-xpwrap"><label>XP</label><select id="f-xp">${[5,10,15,20,30,50].map(n=>`<option ${((t?.xp)||10)===n?'selected':''}>${n}</option>`).join('')}</select></div>
   <label>Time</label><select id="f-tm"><option value="none" ${tm==='none'?'selected':''}>No time</option><option value="fixed" ${tm==='fixed'?'selected':''}>Fixed clock time</option><option value="prayer" ${tm==='prayer'?'selected':''}>Relative to a prayer</option></select>
   <div id="f-fixed" style="${tm==='fixed'?'':'display:none'}"><input id="f-time" type="time" value="${esc(t?.time||'')}"></div>
@@ -699,6 +925,14 @@ function finishOut(honest,what){
   const r=addLog(todayKey(),o.kind,min,`Outing: ${o.where}${what?' ('+what+')':''}`);
   closeModal();render();toast(`${msgs.join(' · ')||'Back'} · outing logged (${r.xp>=0?'+':''}${r.xp} XP)`);
 }
+function dlModal(id){
+  const x=id?cfg.dls.find(x=>x.id===id):null,dv=x?(()=>{const d=new Date(x.due);return `${keyOf(d)}T${hhmm(d)}`})():'';
+  modal(`<h2 style="margin:0 0 4px">${x?'Edit deadline':'New deadline'}</h2>
+  <label>Task</label><input id="d-name" value="${esc(x?.name||'')}">
+  <div class="two"><div><label>Due</label><input id="d-due" type="datetime-local" value="${dv}"></div><div><label>Estimated minutes</label><input id="d-min" type="number" min="0" step="5" value="${x?.min??60}"></div></div>
+  <label>Section</label><select id="d-sec">${cfg.sections.map(s=>`<option value="${s.id}" ${x?.sec===s.id?'selected':''}>${esc(s.icon)} ${esc(s.name)}</option>`).join('')}</select>
+  <div class="row" style="margin-top:14px">${x?`<button class="btn d" data-act="dldel" data-id="${x.id}">Delete</button>`:'<span></span>'}<span><button class="btn" data-close>Cancel</button> <button class="btn p" data-act="dlsave" data-id="${x?.id||''}">Save</button></span></div>`);
+}
 function tripModal(){
   modal(`<h2 style="margin:0 0 4px">Plan a trip</h2><p class="muted" style="margin:0">During the trip only worship reminders stay on. Days with nothing done are excused, and become catch-up work afterwards.</p>
   <label>Where / what</label><input id="t-name" placeholder="e.g. Cox's Bazar with family">
@@ -713,6 +947,7 @@ function sleepModal(){
   <div class="row"><button class="btn" data-close>Not yet</button><button class="btn p" data-act="dosleep">😴 Going to sleep now</button></div>`);
 }
 function goSleep(){
+  if(cfg.focus)endFocus(false,true);if(cfg.freeT)stopFree(true);
   const now=Date.now(),S=cfg.settings,hr=new Date(now).getHours();
   cfg.sleep.on=true;cfg.sleep.start=now;let msg='Sleep well. Reminders paused.';
   if(S.sleepMode==='regular'&&(hr>=18||hr<6)){
@@ -765,7 +1000,7 @@ document.addEventListener('click',async e=>{
     if(rep==='date'&&!date){toast('Pick the day.');return}
     if(tm==='fixed'&&!$('#f-time').value){toast('Set the time.');return}
     if(urg&&tm==='none'){toast('Urgent tasks need a time.');return}
-    const o={sec,name,xp:w?WORSHIP_XP:Number($('#f-xp').value),urgent:urg,time:tm==='fixed'?$('#f-time').value:'',anchor:tm==='prayer'?$('#f-anc').value:'',off:tm==='prayer'?Number($('#f-off').value)||0:0,date:rep==='date'?date:''};
+    const o={sec,name,min:Number($('#f-min').value)||0,xp:w?WORSHIP_XP:Number($('#f-xp').value),urgent:urg,time:tm==='fixed'?$('#f-time').value:'',anchor:tm==='prayer'?$('#f-anc').value:'',off:tm==='prayer'?Number($('#f-off').value)||0:0,date:rep==='date'?date:''};
     if(id)Object.assign(cfg.tasks.find(x=>x.id===id),o);else cfg.tasks.push({id:uid(),from:k,end:'',...o});
     saveCfg();closeModal();render();
   }else if(act==='addsec')secModal();
@@ -784,7 +1019,31 @@ document.addEventListener('click',async e=>{
     const r=cfg.revs.find(x=>x.id===id);if(!r)return;const n=r.done.length,late=r.due[n]<k;
     r.done.push(k);const d=day(k);d.rev[`${r.id}_${n}`]=late?Math.round(REV_XP/2):REV_XP;
     saveCfg();save(k);render();toastXP(d.rev[`${r.id}_${n}`],`Revision ${n+1}: ${r.topic}${late?' (late, half XP)':''}`);
-  }else if(act==='trip')tripModal();
+  }else if(act==='focus')startFocus(b.dataset.kind,id);
+  else if(act==='fpause'){if(cfg.focus)startFocus(cfg.focus.kind,cfg.focus.id)}
+  else if(act==='fdone')endFocus(true);
+  else if(act==='fstop')endFocus(false);
+  else if(act==='freestart')startFree();
+  else if(act==='freestop')stopFree();
+  else if(act==='dltoggle'){
+    const x=cfg.dls.find(x=>x.id===id);if(!x)return;
+    if(x.done){x.done=false;if(x.doneDay&&days[x.doneDay]){delete days[x.doneDay].dlx[x.id];save(x.doneDay)}x.doneDay=''}
+    else{if(cfg.focus?.id===x.id)endFocus(false,true);markDoneItem('dl',x);toastXP(x.xp,x.name)}
+    saveCfg();render();
+  }
+  else if(act==='pull'){const x=cfg.dls.find(x=>x.id===id);x.pulled=k;saveCfg();render();toast('Moved to today’s plan')}
+  else if(act==='unpull'){const x=cfg.dls.find(x=>x.id===id);x.pulled='';saveCfg();render()}
+  else if(act==='dledit')dlModal(id);
+  else if(act==='dldel'){cfg.dls=cfg.dls.filter(x=>x.id!==id);if(cfg.focus?.id===id)cfg.focus=null;saveCfg();closeModal();render()}
+  else if(act==='dlsave'){
+    const name=$('#d-name').value.trim(),due=$('#d-due').value,min=Number($('#d-min').value)||0;
+    if(!name||!due){toast('Add a name and a due date.');return}
+    const o={name,due:new Date(due).toISOString(),min,sec:$('#d-sec').value,xp:dlXP(min)};
+    if(id){const x=cfg.dls.find(x=>x.id===id);Object.assign(x,o);if(new Date(x.due)>new Date()&&x.pen){x.pen=false}}
+    else cfg.dls.push({id:uid(),done:false,spent:0,pulled:'',pen:false,...o});
+    saveCfg();closeModal();render();
+  }
+  else if(act==='trip')tripModal();
   else if(act==='savetrip'){
     const name=$('#t-name').value.trim()||'Trip',s=$('#t-start').value,en=$('#t-end').value;
     if(!s||!en||en<s){toast('Check the dates.');return}
@@ -809,6 +1068,24 @@ document.addEventListener('click',async e=>{
   else if(act==='bkcopy'){const txt=JSON.stringify({v:1,cfg,days});try{await navigator.clipboard.writeText(txt);toast('Backup copied.')}catch{const t=$('#bk-in');t.value=txt;t.select();toast('Copy the selected text manually.')}}
   else if(act==='bkload'){try{const o=JSON.parse($('#bk-in').value);if(!o.cfg||!o.days)throw 0;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to confirm: this replaces everything';return}cfg=o.cfg;migrate(cfg);days=o.days;store.putCfg(cfg);for(const k in days)await store.putDay(days[k]);render();schedAll();toast('Backup restored.')}catch{toast('That is not a valid backup.')}}
 });
+document.addEventListener('click',e=>{
+  const m=e.target.closest('[data-qmin]');if(m){qa.min=+m.dataset.qmin;$('#qaM').value='';document.querySelectorAll('#qaMins .pill2').forEach(x=>x.classList.toggle('on',x===m));return}
+  const t=e.target.closest('[data-qtype]');if(t){qa.type=t.dataset.qtype;document.querySelectorAll('#qaType button').forEach(x=>x.classList.toggle('on',x===t));$('#qaD').style.display=qa.type==='deadline'?'':'none';if(qa.type==='deadline')$('#qaD').focus();return}
+});
+document.addEventListener('input',e=>{if(e.target.id==='qaM')document.querySelectorAll('#qaMins .pill2').forEach(x=>x.classList.remove('on'));if(e.target.id==='qaS')qa.sec=e.target.value});
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='qa')return;e.preventDefault();
+  const name=$('#qaT').value.trim();if(!name){$('#qaT').focus();return}
+  const min=Number($('#qaM').value)||qa.min,sec=$('#qaS').value,k=todayKey();qa.sec=sec;
+  if(qa.type==='deadline'){
+    const due=$('#qaD').value;if(!due){toast('Pick the deadline date and time.');$('#qaD').focus();return}
+    cfg.dls.push({id:uid(),name,min,due:new Date(due).toISOString(),sec,xp:dlXP(min),done:false,spent:0,pulled:'',pen:false});toast(`Deadline added · ${dlXP(min)} XP`);
+  }else{
+    const w=!!cfg.sections.find(s=>s.id===sec)?.worship;
+    cfg.tasks.push({id:uid(),sec,name,min,xp:w?WORSHIP_XP:min>=90?20:min>=45?15:10,urgent:false,time:'',anchor:'',off:0,date:k,from:k,end:''});
+  }
+  saveCfg();render();setTimeout(()=>$('#qaT')?.focus(),0);
+});
 document.addEventListener('change',e=>{
   if(!cfg)return;const s=e.target.dataset?.set,l=e.target.dataset?.loc;
   if(s){cfg.settings[s]=e.target.type==='checkbox'?e.target.checked:(e.target.tagName==='SELECT'||e.target.type==='time')?e.target.value:Number(e.target.value);saveCfg();render()}
@@ -830,6 +1107,8 @@ async function boot(){
   checkUpdate();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cfg){PTclear();sweep();tickCheck();checkUpdate();render();schedAll()}});
   setInterval(()=>{sweep();tickCheck()},20000);
+  setInterval(tickBar,1000);
+  setInterval(()=>{const a=document.activeElement;if(cfg&&!$('#modal').classList.contains('on')&&!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))&&(tab==='today'||tab==='dl'))render()},60000);
   setTimeout(()=>{if(cfg){sweep();tickCheck()}},2000);
 }
 boot();
