@@ -16,6 +16,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .num{font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .wrap{max-width:760px;margin:0 auto;padding:16px}
+.mini-hero{display:flex;align-items:center;gap:14px}
+.mini-hero .ring{width:56px;height:56px}.mini-hero .ring b{font-size:14px}
+.chip{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--mute);font-weight:600;white-space:nowrap}
+.stag{font-size:11px;padding:1px 7px;border-radius:99px;background:var(--tagS);color:var(--lavT);font-weight:600;white-space:nowrap}
+.h3row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.h3row h3{margin:0;font-size:15px;font-weight:700}.h3row small{color:var(--mute);font-size:12px}
+.linkbtn{border:0;background:none;color:var(--lavT);font-weight:600;font-size:13px;padding:6px 0}
+.secrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.secrow:first-of-type{border-top:0}
 </style>
 </head>
 <body>
@@ -143,7 +151,7 @@ input.mini[type=number]{width:72px}
 </style>
 
 <header class="top">
-  <div class="brand"><h1>🌙 Ihsan Quest</h1><span id="sync" class="muted" style="font-size:12px"></span></div>
+  <div class="brand"><h1>🌙 Ihsan Quest</h1><span id="sync" class="muted" style="font-size:12px"></span><button class="ic" data-tab="set" aria-label="Settings" style="font-size:18px">⚙︎</button></div>
   <nav class="tabs" id="tabs"></nav>
 </header>
 <main class="wrap" id="view"></main>
@@ -608,20 +616,21 @@ function PTclear(){for(const k in PT)delete PT[k]}
 function render(){
   if(!cfg)return;
   document.documentElement.dataset.theme=cfg.settings.theme||'light';
-  $('#tabs').innerHTML=[['today','Today'],['dl','Deadlines'],['cal','Calendar'],['log','Log'],['week','Weekly review'],['rew','Rewards'],['set','Settings']]
+  if(tab==='dl')tab='today';
+  $('#tabs').innerHTML=[['today','Today'],['deen','Deen'],['cal','Calendar'],['log','Log'],['week','Review'],['rew','Rewards']]
     .map(([k,l])=>`<button class="${tab===k?'on':''}" data-tab="${k}">${l}</button>`).join('');
   $('#fab').innerHTML=`<button class="b2" data-act="log">⏱ Log</button><button class="b3" data-act="${activeOut()?'back':'out'}">${activeOut()?"🏠 Back":'🚪 Out'}</button><button class="b3" data-act="${cfg.sleep.on?'wake':'sleep'}">${cfg.sleep.on?'☀️ Awake':'😴 Sleep'}</button><button class="b1" data-act="addtask">＋</button>`;
   $('#sync').textContent='';
-  $('#view').innerHTML=({today:vToday,dl:vDl,cal:vCal,log:vLog,week:vWeek,rew:vRew,set:vSet}[tab])();
+  $('#view').innerHTML=({today:vToday,deen:vDeen,dl:vToday,cal:vCal,log:vLog,week:vWeek,rew:vRew,set:vSet}[tab])();
   updateTray();barMode='';tickBar();
 }
-function taskRow(t,k,editable){
+function taskRow(t,k,editable,showTag){
   const d=days[k],on=d&&d.done[t.id]!=null,pen=d&&d.pen[t.id]!=null,tt=taskTime(t,k),w=isWorship(t);
   const when=tt?(t.anchor?`${tt} (${PNAME[t.anchor]}${t.off?(t.off>0?' +':' ')+t.off+'m':''})`:tt):'';
   const run=cfg.focus?.id===t.id;
   return `<div class="task ${on?'done':''} ${run?'running':''}">
     <button class="chk ${on?'on':''}" ${editable?`data-act="toggle" data-id="${t.id}"`:'disabled'}>${on?'✓':''}</button>
-    <div class="nm"><span>${esc(t.name)}</span>${t.urgent&&!w?` <span class="urg">⚡ urgent · by ${esc(when)}</span>`:when?` <span class="muted">· ${esc(when)}</span>`:''}${pen?' <span class="urg">missed −'+d.pen[t.id]+'</span>':''}</div>
+    <div class="nm"><span>${esc(t.name)}</span>${showTag?(s=>s?` <span class="stag">${esc(s.icon)} ${esc(s.name)}</span>`:'')(cfg.sections.find(x=>x.id===t.sec)):''}${t.urgent&&!w?` <span class="urg">⚡ urgent · by ${esc(when)}</span>`:when?` <span class="muted">· ${esc(when)}</span>`:''}${pen?' <span class="urg">missed −'+d.pen[t.id]+'</span>':''}</div>
     ${t.min?`<span class="est num">${fmtH(t.min)}</span>`:''}<span class="xp">${t.xp} XP</span>
     ${editable&&!on?`<button class="ic" data-act="focus" data-kind="task" data-id="${t.id}" aria-label="Start timer">${run&&!cfg.focus.paused?'❚❚':'▶'}</button>`:''}
     ${editable?`<button class="ed" data-act="edit" data-id="${t.id}">✎</button>`:''}</div>`;
@@ -718,7 +727,7 @@ function qaHTML(){
   <div class="addOpts"><span id="qaMins">${[15,30,60,120].map(m=>`<button type="button" class="pill2 ${qa.min===m?'on':''}" data-qmin="${m}">${fmtH(m)}</button>`).join(' ')}</span><input id="qaM" class="mini num" type="number" min="5" step="5" placeholder="min" aria-label="Custom minutes">
   <div class="seg2" id="qaType"><button type="button" class="${qa.type==='today'?'on':''}" data-qtype="today">Today</button><button type="button" class="${qa.type==='deadline'?'on':''}" data-qtype="deadline">Deadline</button></div>
   <input id="qaD" class="mini" type="datetime-local" aria-label="Deadline" style="${qa.type==='deadline'?'':'display:none'}">
-  <select id="qaS" class="mini" aria-label="Section">${cfg.sections.map(s=>`<option value="${s.id}" ${sec===s.id?'selected':''}>${esc(s.icon)} ${esc(s.name)}</option>`).join('')}</select></div></form>`;
+  <select id="qaS" class="mini" aria-label="Section" style="${cfg.sections.length>1?'':'display:none'}">${cfg.sections.map(s=>`<option value="${s.id}" ${sec===s.id?'selected':''}>${esc(s.icon)} ${esc(s.name)}</option>`).join('')}</select></div></form>`;
 }
 function dlSummary(){
   const open=(cfg.dls||[]).filter(x=>!x.done).sort((a,b)=>a.due<b.due?-1:1);if(!open.length)return '';
@@ -733,7 +742,52 @@ function vDl(){
   ${L.length?L.map(x=>dlRow(x,'dl')).join(''):'<p class="muted">No deadlines yet. Switch quick-add to “Deadline” to add one.</p>'}</div>
   <div class="card"><label>Daily hours you can work on future days (used for at-risk warnings)</label><input type="number" min="1" max="16" step="0.5" data-set="dailyHours" value="${cfg.settings.dailyHours}"></div>`;
 }
+function heroHTML(k,label,p){
+  const x=totalXP(),l=levelOf(x),a=lvlStart(l),b=lvlStart(l+1),C=2*Math.PI*22;
+  return `<div class="card"><div class="mini-hero">
+    <div class="ring"><svg width="56" height="56" viewBox="0 0 56 56"><circle cx="28" cy="28" r="22" fill="none" stroke="var(--soft)" stroke-width="7"/><circle cx="28" cy="28" r="22" fill="none" stroke="var(--teal2)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p/100)}" transform="rotate(-90 28 28)"/></svg><b class="num">${p}%</b></div>
+    <div style="flex:1;min-width:0"><div class="row"><b>${label}</b><span class="muted num" style="font-size:12px">Lv ${l} · ${x} XP</span></div>
+    <div class="bar"><i style="width:${Math.min(100,(x-a)/(b-a)*100)}%"></i></div>
+    <div class="pills" style="margin-top:2px"><span class="chip">🔥 ${streak()} day streak</span><span class="chip num">today ${dayXP(k)>=0?'+':''}${dayXP(k)} XP</span><span class="chip">${TITLES[Math.min(l-1,TITLES.length-1)]}</span></div></div></div>
+    <div class="praise" style="font-size:14px;margin-top:10px">${praise(p)}</div></div>`;
+}
+function itemsDone(k,list){return list.filter(t=>days[k]?.done?.[t.id]!=null).length}
+function sortTasks(k,list){
+  return [...list].sort((a,b)=>{const da=days[k]?.done?.[a.id]!=null,db=days[k]?.done?.[b.id]!=null;if(da!==db)return da?1:-1;const ta=taskTime(a,k)||'99',tb=taskTime(b,k)||'99';return ta<tb?-1:ta>tb?1:0});
+}
+function listHTML(k,editable,worship){
+  const ts=applicable(k).filter(t=>isWorship(t)===worship),pl=worship?[]:pulledOn(k),rv=worship||k!==todayKey()?[]:revsDue(k);
+  const secs=cfg.sections.filter(s=>!!s.worship===worship),showTag=!cfg.settings.groupSec&&secs.length>1;
+  const total=ts.length+pl.length+rv.length,done=itemsDone(k,ts)+pl.filter(x=>x.done).length;
+  const rvRows=rv.map(({r,n,due:dd})=>`<div class="task"><button class="chk" data-act="rev" data-id="${r.id}"></button><div class="nm"><span>🔁 ${esc(r.topic)}</span> <span class="muted" style="font-size:12px">· revision ${n+1}/3${dd<k?' · <span class="neg">overdue</span>':''}</span></div><span class="xp">${REV_XP} XP</span></div>`).join('');
+  let body='';
+  if(cfg.settings.groupSec&&secs.length>1){
+    for(const s of secs){const L=sortTasks(k,ts.filter(t=>t.sec===s.id));if(!L.length)continue;
+      body+=`<div class="muted" style="font-size:12px;font-weight:700;margin:10px 8px 2px">${esc(s.icon)} ${esc(s.name)} · ${itemsDone(k,L)}/${L.length}</div>${L.map(t=>taskRow(t,k,editable,false)).join('')}`}
+  }else body=sortTasks(k,ts).map(t=>taskRow(t,k,editable,showTag)).join('');
+  body=pl.map(x=>dlRow(x,'today')).join('')+rvRows+body;
+  const title=worship?'Deen tasks':'Tasks';
+  return `<div class="card"><div class="h3row"><h3>${title}</h3><small class="num">${done}/${total}</small></div>
+    ${worship?'<div class="niyyah">For Allah, not for the score. Points here stay small on purpose.</div>':''}
+    ${body||'<p class="muted" style="margin:6px 0">Nothing here yet.</p>'}
+    ${editable?`<div class="row" style="margin-top:6px"><button class="linkbtn" data-act="${worship?'adddeen':'addtask'}">＋ ${worship?'Add a Deen task':'Add a repeating or timed task'}</button>${worship?'':'<button class="linkbtn" data-act="addrev">＋ Revision topic</button>'}</div>`:''}</div>`;
+}
+function dlCard(){
+  const L=[...(cfg.dls||[])].sort((a,b)=>(a.done-b.done)||(a.due<b.due?-1:1)),open=L.filter(x=>!x.done&&x.pulled!==todayKey()),done=L.filter(x=>x.done),risk=L.filter(x=>!x.done&&dlRisk(x)).length;
+  if(!L.length)return '';
+  return `<div class="card"><div class="h3row"><h3>Deadlines</h3><small>${L.filter(x=>!x.done).length} open${risk?` · <span class="neg">${risk} at risk</span>`:''}</small></div>
+    ${open.map(x=>dlRow(x,'dl')).join('')||'<p class="muted" style="margin:4px 0;font-size:13px">All open deadlines are in today’s tasks.</p>'}
+    ${done.length?`<details style="margin-top:6px"><summary class="muted" style="font-size:13px;cursor:pointer">${done.length} completed</summary>${done.map(x=>dlRow(x,'dl')).join('')}</details>`:''}</div>`;
+}
+function vDeen(){
+  const k=todayKey(),ws=applicable(k).filter(t=>isWorship(t)),p=ws.length?Math.round(itemsDone(k,ws)/ws.length*100):0;
+  return `${heroHTML(k,'Deen today',p)}${istBanner()}${ptHTML(k)}${listHTML(k,true,true)}`;
+}
 function vToday(){
+  const k=todayKey();
+  return `${heroHTML(k,'Today',pct(k))}${updBanner()}${sleepBanner()}${tripBanner()}${outBanner()}${istBanner()}${capHTML()}${qaHTML()}${listHTML(k,true,false)}${dlCard()}`;
+}
+function vTodayOld(){
   const k=todayKey(),p=pct(k),x=totalXP(),l=levelOf(x),a=lvlStart(l),b=lvlStart(l+1),f=free(k),C=2*Math.PI*38;
   return `<div class="card"><div class="hero">
     <div class="ring"><svg width="92" height="92" viewBox="0 0 92 92"><circle cx="46" cy="46" r="38" fill="none" stroke="var(--line)" stroke-width="9"/><circle cx="46" cy="46" r="38" fill="none" stroke="var(--teal2)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p/100)}" transform="rotate(-90 46 46)"/></svg><b>${p}%</b></div>
@@ -757,7 +811,7 @@ function vCal(){
   return `<div class="card"><div class="row" style="margin-bottom:8px"><button class="btn" data-mon="-1">‹</button><b>${first.toLocaleString('en',{month:'long',year:'numeric'})}</b><button class="btn" data-mon="1">›</button></div><div class="cal">${cells}</div>
   <div class="pills"><span class="pill" style="background:var(--ok);color:var(--on)">80%+</span><span class="pill" style="background:var(--gold);color:var(--on)">40–79%</span><span class="pill r">under 40%</span><span class="pill" style="background:#c7b3f5;color:var(--on)">trip / excused</span></div></div>
   <div class="card"><div class="row"><b>${k} · ${pct(k)}% · ${dayXP(k)} XP</b><button class="btn p" data-act="addtask" data-date="${k}">＋ Task this day</button></div></div>
-  ${ptHTML(k)}${sectionsHTML(k,k===todayKey())}${d&&d.logs.length?`<div class="card"><b>Activity log</b>${logRows(d)}</div>`:''}${d&&d.outs?.length?`<div class="card"><b>Outings</b>${outRows(d)}</div>`:''}`;
+  ${listHTML(k,k===todayKey(),false)}${d&&d.logs.length?`<div class="card"><b>Activity log</b>${logRows(d)}</div>`:''}${d&&d.outs?.length?`<div class="card"><b>Outings</b>${outRows(d)}</div>`:''}`;
 }
 function logRows(d){
   return [...d.logs].sort((a,b)=>b.at-a.at).map(l=>`<div class="log"><div style="flex:1"><b>${CATS[l.cat].label}</b> · ${l.min} min<br><span class="muted">${hhmm(new Date(l.at))}${l.note?' · '+esc(l.note):''}</span></div><b class="${l.xp<0?'neg':'pos'}">${l.xp>0?'+':''}${l.xp}</b></div>`).join('');
@@ -834,6 +888,10 @@ function vSet(){
   <label>Theme</label><select data-set="theme"><option value="light" ${s.theme!=='dark'?'selected':''}>Light pastel</option><option value="dark" ${s.theme==='dark'?'selected':''}>Dark pastel</option></select>
   <label>Capacity counts the hours left until</label><select data-set="capMode"><option value="midnight" ${s.capMode==='midnight'?'selected':''}>Midnight (my day is 00:00–24:00)</option><option value="bedtime" ${s.capMode==='bedtime'?'selected':''}>My bedtime target</option><option value="hours" ${s.capMode==='hours'?'selected':''}>A fixed number of hours per day</option></select>
   <label>Hours per day I can work</label><input type="number" min="1" max="16" step="0.5" data-set="dailyHours" value="${s.dailyHours}"></div>
+  <div class="card"><b>Sections</b>
+  <label><input type="checkbox" data-set="groupSec" ${s.groupSec?'checked':''}> Group Today's tasks by section (off = one simple list)</label>
+  <div style="margin-top:8px">${cfg.sections.map(x=>`<div class="secrow"><span style="flex:1">${esc(x.icon)} ${esc(x.name)} ${x.worship?'<span class="chip">Deen</span>':''} <span class="muted" style="font-size:12px">· ${cfg.tasks.filter(t=>t.sec===x.id&&!t.end).length} tasks</span></span><button class="btn d" data-act="delsec" data-id="${x.id}">Delete</button></div>`).join('')}</div>
+  <button class="btn" data-act="addsec" style="margin-top:8px">＋ New section</button></div>
   <div class="card"><b>Check-ins</b>
   <label><input type="checkbox" data-set="checkins" ${s.checkins?'checked':''}> Ask me what I did</label>
   <label>When</label><select data-set="checkMode"><option value="prayers" ${s.checkMode==='prayers'?'selected':''}>After Dhuhr, Asr, Maghrib, Isha + before sleep (5/day)</option><option value="hours" ${s.checkMode==='hours'?'selected':''}>Every few hours</option></select>
@@ -865,7 +923,7 @@ function taskModal(id,dateDefault){
   const tm=t?.anchor?'prayer':t?.time?'fixed':'none';
   modal(`<h2 style="margin:0 0 4px">${t?'Edit task':'New task'}</h2>
   <label>Task</label><input id="f-name" value="${esc(t?.name||'')}" placeholder="e.g. Revise calculus ch.3">
-  <label>Section</label><select id="f-sec">${cfg.sections.map(s=>`<option value="${s.id}" ${t?.sec===s.id?'selected':''}>${esc(s.icon)} ${esc(s.name)}</option>`).join('')}</select>
+  <label>Section</label><select id="f-sec">${cfg.sections.map(s=>`<option value="${s.id}" ${(t?t.sec:(cfg.sections.find(x=>!x.worship)||cfg.sections[0]).id)===s.id?'selected':''}>${esc(s.icon)} ${esc(s.name)}</option>`).join('')}</select>
   <label>Repeats</label><select id="f-rep"><option value="daily" ${only?'':'selected'}>Every day</option><option value="date" ${only?'selected':''}>Only on one day</option></select>
   <div id="f-datewrap" style="${only?'':'display:none'}"><label>Day</label><input id="f-date" type="date" value="${esc(t?.date||dateDefault||todayKey())}"></div>
   <label>Estimated time</label><select id="f-min">${[0,5,10,15,20,30,45,60,90,120,180].map(n=>`<option value="${n}" ${((t?.min)||0)===n?'selected':''}>${n?fmtH(n):'No estimate'}</option>`).join('')}</select>
@@ -1004,6 +1062,16 @@ document.addEventListener('click',async e=>{
     if(id)Object.assign(cfg.tasks.find(x=>x.id===id),o);else cfg.tasks.push({id:uid(),from:k,end:'',...o});
     saveCfg();closeModal();render();
   }else if(act==='addsec')secModal();
+  else if(act==='adddeen'){taskModal(null,'');const ws=cfg.sections.find(s=>s.worship);if(ws){$('#f-sec').value=ws.id;$('#f-sec').dispatchEvent(new Event('change'))}}
+  else if(act==='delsec'){
+    const s=cfg.sections.find(x=>x.id===id);if(!s)return;
+    const same=cfg.sections.filter(x=>x.id!==id&&!!x.worship===!!s.worship);
+    if(!same.length){toast(s.worship?'Keep at least one Deen section: it feeds the Deen tab.':'Keep at least one non-Deen section.');return}
+    const n=cfg.tasks.filter(t=>t.sec===id&&!t.end).length;
+    if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=n?`Delete? ${n} task${n>1?'s':''} move to ${same[0].name}`:'Tap again to delete';return}
+    cfg.tasks.forEach(t=>{if(t.sec===id)t.sec=same[0].id});(cfg.dls||[]).forEach(x=>{if(x.sec===id)x.sec=same[0].id});
+    cfg.sections=cfg.sections.filter(x=>x.id!==id);if(qa.sec===id)qa.sec='';saveCfg();render();toast(`Deleted ${s.name}`);
+  }
   else if(act==='savesec'){const n=$('#s-name').value.trim();if(!n)return;cfg.sections.push({id:uid(),name:n,icon:$('#s-icon').value||'⭐',worship:$('#s-w').checked});saveCfg();closeModal();render()}
   else if(act==='log')logModal();
   else if(act==='savelog'){
