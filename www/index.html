@@ -11,7 +11,7 @@
 :root{color-scheme:light;--bg:#FAF9FF;--card:#FFFFFF;--soft:#F5F3FC;--ink:#2A2538;--mute:#736E87;--line:#EAE6F8;--teal:#D6C6FF;--teal2:#B8DCFF;--gold:#FAD1E6;--gold2:#D6C6FF;--red:#F4A7C3;--ok:#B8DCFF;--on:#2A2538;--lavT:#5B468A;--blueT:#3B6E9C;--pinkT:#8F3D66;--roseT:#7A2444;--tagW:#DCE8FF;--tagS:#EDE2FF;--tagP:#FCE4F0;--shadow:0 10px 30px -18px #5B468A40}
 :root[data-theme=dark]{color-scheme:dark;--bg:#16131f;--card:#211c2e;--soft:#2a2440;--ink:#f4effa;--mute:#a99fbd;--line:#332b47;--lavT:#d9ccff;--blueT:#b8dcff;--pinkT:#f8c4dd;--roseT:#ffb3cb;--tagW:#2b3a55;--tagS:#3a2f5a;--tagP:#4a2c40;--shadow:0 10px 30px -18px #000}
 *{box-sizing:border-box}
-body{margin:0;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:160px}
+body{margin:0;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:150px}
 button{font:inherit;color:inherit;cursor:pointer}
 .num{font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -40,6 +40,36 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dual{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .dual div{background:var(--soft);border-radius:12px;padding:8px 10px}
 .dual b{font-size:14px}
+.brand{max-width:760px;margin:0 auto;padding:12px 16px 10px;display:flex;justify-content:space-between;align-items:center}
+.hicons{display:flex;gap:4px}
+.hic{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px;display:grid;place-items:center;padding:0}
+.hic.on{background:var(--teal);border-color:var(--teal)}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(8px + env(safe-area-inset-bottom))}
+.bitem{border:0;background:none;color:var(--mute);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0;border-radius:14px}
+.bitem span{font-size:20px;line-height:1.2;filter:grayscale(.6);opacity:.75}
+.bitem.on{color:var(--lavT)}.bitem.on span{filter:none;opacity:1}
+.bplus{justify-self:center;width:54px;height:54px;border-radius:18px;border:0;background:var(--teal);color:var(--lavT);font-size:28px;font-weight:600;box-shadow:0 8px 20px -8px #5B468A99;margin-top:-22px}
+.ptitle{display:flex;align-items:baseline;justify-content:space-between;margin:4px 4px 12px}
+.ptitle h2{margin:0;font-size:24px;font-weight:700;letter-spacing:-.02em}
+.ptitle span{font-size:13px;color:var(--mute)}
+.herocard{background:linear-gradient(135deg,var(--tagS),var(--tagW));border-color:transparent}
+.herocard.deen{background:linear-gradient(135deg,var(--tagW),var(--tagP))}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.tile{border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:14px 12px;text-align:left;font-weight:600;font-size:14px;display:flex;gap:10px;align-items:center}
+.tile i{font-style:normal;font-size:22px}
+.tile.hot{background:var(--teal);border-color:var(--teal);color:var(--lavT)}
+.guilt{display:flex;gap:6px}
+.guilt button{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:8px 0;font-size:20px;display:flex;flex-direction:column;align-items:center}
+.guilt button small{font-size:11px;color:var(--mute)}
+.guilt button.on{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 30%,var(--bg))}
+.cmp{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.cmp td{padding:7px 4px;border-top:1px solid var(--line)}
+.cmp td:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}
+.cmp tr:first-child td{border-top:0}
+.mbars{display:flex;gap:6px;align-items:flex-end;height:54px;margin-top:8px}
+.mbars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:10px;color:var(--mute);height:100%}
+.mbars i{display:block;width:100%;border-radius:6px;background:var(--red);min-height:3px}
+.mbars i.z{background:var(--teal2)}
 .secrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.secrow:first-of-type{border-top:0}
 </style>
 </head>
@@ -49,7 +79,7 @@ header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg
 .tabs{display:flex;gap:4px;max-width:760px;margin:0 auto;padding:8px 16px 10px;overflow-x:auto;scrollbar-width:none}
 .tabs button{flex:1 0 auto;border:0;background:transparent;padding:7px 12px;border-radius:99px;color:var(--mute);font-weight:600;font-size:14px}
 .tabs button.on{background:var(--teal);color:var(--lavT)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px #2A253808,0 10px 26px -20px #5B468A55}
 .hero{display:flex;gap:16px;align-items:center}
 .ring{position:relative;width:88px;height:88px;flex:none}
 .ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:20px}
@@ -114,7 +144,7 @@ input[type=checkbox]{width:auto}
 .cats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cats button{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 8px;font-weight:600}
 .cats button.on{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 25%,var(--bg))}
-#toast{position:fixed;left:50%;transform:translateX(-50%);top:14px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;z-index:30;display:none;max-width:90%;text-align:center;font-size:14px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;z-index:30;display:none;max-width:90%;text-align:center;font-size:14px}
 .badge{display:inline-block;padding:6px 10px;border-radius:12px;border:1px solid var(--line);margin:3px;font-size:13px}
 .badge.on{background:var(--gold);color:var(--pinkT);border-color:var(--gold)}.badge:not(.on){opacity:.5}
 h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.01em}
@@ -153,7 +183,7 @@ input.mini[type=number]{width:72px}
 .move{padding:4px 10px;border-radius:10px;background:var(--teal);color:var(--lavT);font-weight:700;font-size:12px;border:0}
 .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px;font-size:12px}
 /* timer bar */
-.tbar{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);width:min(600px,calc(100% - 20px));background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--teal);border-radius:18px;padding:10px 14px;box-shadow:var(--shadow);display:none;z-index:7}
+.tbar{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);width:min(600px,calc(100% - 20px));background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--teal);border-radius:18px;padding:10px 14px;box-shadow:var(--shadow);display:none;z-index:7}
 .tbar.on{display:block}
 .tbar .tRow{display:flex;align-items:center;gap:10px}
 .tbar .tName{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
@@ -168,12 +198,13 @@ input.mini[type=number]{width:72px}
 </style>
 
 <header class="top">
-  <div class="brand"><h1>🌙 Ihsan Quest</h1><span id="sync" class="muted" style="font-size:12px"></span><button class="ic" data-tab="set" aria-label="Settings" style="font-size:18px">⚙︎</button></div>
-  <nav class="tabs" id="tabs"></nav>
+  <div class="brand"><div><h1>🌙 Ihsan Quest</h1><div class="muted num" id="hdate" style="font-size:12px"></div></div>
+  <div class="hicons"><button class="hic" data-tab="cal" aria-label="Calendar">📅</button><button class="hic" data-tab="rew" aria-label="Rewards">🏅</button><button class="hic" data-tab="set" aria-label="Settings">⚙️</button></div><span id="sync" hidden></span></div>
 </header>
 <main class="wrap" id="view"></main>
 <div class="tbar" id="tbar"></div>
-<div class="fab" id="fab"></div>
+<div class="fab" id="fab" hidden></div>
+<nav class="bnav" id="bnav" aria-label="Main"></nav>
 <div id="modal"><div class="box" id="box"></div></div>
 <div id="toast"></div>
 <div id="nudge" role="status"></div>
@@ -321,7 +352,7 @@ const SAL=[['fajr','Fajr'],['dhuhr','Dhuhr'],['asr','Asr'],['maghrib','Maghrib']
 function dayParts(k){
   const d=days[k];if(!d)return {deen:0,dunya:0};let de=0,du=0;
   for(const id in d.done){const t=cfg.tasks.find(x=>x.id===id);if(t&&isWorship(t))de+=d.done[id];else du+=d.done[id]}
-  for(const l of d.logs){if(l.cat==='islamic'||l.cat==='sin')de+=l.xp;else du+=l.xp}
+  for(const l of d.logs){if(l.cat==='islamic'||l.cat==='sin')de+=l.xp+(l.repXP||0);else du+=l.xp}
   de+=(d.ist.reward||0);for(const s in (d.salah||{}))de+=SAL_XP[d.salah[s]]||0;
   du+=(d.bonus||0)-sum(d.pen)+sum(d.rev)+(d.outs||[]).reduce((a,o)=>a+(o.xp||0),0)+(d.sleepXP||0)+(d.mk||0)+sum(d.dlx);
   return {deen:de,dunya:du};
@@ -593,7 +624,7 @@ async function lnInit(){
   try{lnExact=(await LN.checkExactNotificationSetting()).exact_alarm}catch{}
   try{await LN.addListener('localNotificationActionPerformed',ev=>{
     const x=ev?.notification?.extra||{};
-    setTimeout(()=>{if(!cfg)return;if(x.type==='checkin'){day(todayKey()).asked.push(x.cp);save(todayKey());logModal(60,'Check-in')}else if(x.type==='back')backModal();else if(x.type==='bed'&&!cfg.sleep.on)sleepModal()},600);
+    setTimeout(()=>{if(!cfg)return;if(x.type==='checkin'){day(todayKey()).asked.push(x.cp);save(todayKey());logModal(60,'Check-in')}else if(x.type==='back')backModal();else if(x.type==='bed'&&!cfg.sleep.on)sleepModal();else if(x.type==='muh'){tab='deen';render()}},600);
   })}catch{}
   if(cfg)render();schedAll();
 }
@@ -629,6 +660,8 @@ async function schedNow(){
         const from=tsAt(k,S.bedFrom);let tgt=tsAt(k,S.bedTarget);if(tgt<from)tgt+=86400e3;
         for(let at=from;at<=tgt+3*3600e3;at+=30*60e3)add(at,at<tgt?'Wind down for bed':'Past your bedtime',at<tgt?`Bedtime is ${S.bedTarget}. Finish up, then tap "Sleep" in the app.`:`It's past ${S.bedTarget}. Go to sleep and tap "Sleep" so I stop asking.`,{type:'bed'});
       }
+      if(S.muhasaba!==false&&!days[k]?.muh&&!(days[k]?.logs||[]).some(l=>l.cat==='sin'))add(tsAt(k,p.isha)+100*60e3,'Muhasaba','Before you sleep: did you commit a sin today? Answer honestly in the Deen tab.',{type:'muh'});
+      if(new Date(k+'T12:00').getDay()===5)add(tsAt(k,'21:30'),'Your weekly review is ready','See how this week compares with the last, in the Deen tab.',{type:'muh'});
       const rv=revsDue(k);if(rv.length)add(tsAt(k,'16:00'),'Revision due',rv.map(x=>x.r.topic).join(', '));
     }
     if(cfg.settings.bedNudge&&cfg.settings.sleepMode==='flexible'&&!cfg.sleep.on){
@@ -646,12 +679,12 @@ async function schedNow(){
 }
 /* ---------- UI helpers ---------- */
 const NUDGE={
-  good:[["May Allah love you for this, {n}. Keep going.",""],["The most beloved deeds to Allah are the most consistent ones, even if small.","Sahih al-Bukhari 6464 · Sahih Muslim 783"],["Do not think little of any good deed.","Sahih Muslim 2626"],["So remember Me; I will remember you.","Quran 2:152"],["Whoever does an atom's weight of good will see it.","Quran 99:7"],["Unquestionably, by the remembrance of Allah hearts are assured.","Quran 13:28"]],
+  good:[["May Allah love you for this, {n}. Keep going.",""],["The most beloved deeds to Allah are the most consistent ones, even if small.","Sahih al-Bukhari 6464 · Sahih Muslim 783"],["Do not think little of any good deed.","Sahih Muslim 2626"],["So remember Me; I will remember you.","Quran 2:152"],["Whoever does an atom's weight of good will see it.","Quran 99:7"],["Unquestionably, by the remembrance of Allah hearts are assured.","Quran 13:28"],["Whoever fears Allah, He will make for him a way out, and provide for him from where he does not expect.","Quran 65:2–3"],["If you are grateful, I will surely increase you.","Quran 14:7"],["If only the people had believed and feared Allah, We would have opened upon them blessings from the heaven and the earth.","Quran 7:96"],["Every good deed opens a door of rizq Allah has written for you, {n}. Keep knocking.",""]],
   late:[["Alhamdulillah, you prayed it. Next time, in its time: the most beloved deed to Allah is prayer at its proper time.","Sahih al-Bukhari 527"]],
   missed:[["The first deed a servant will be asked about is the prayer. Make it up now, {n}.","Sunan Abi Dawud 864 · Jami' at-Tirmidhi 413"]],
   waste:[["By time, indeed mankind is in loss, except those who believe and do righteous deeds.","Quran 103:1–3"],["Two blessings many people are cheated of: health and free time.","Sahih al-Bukhari 6412"],["Indeed Allah is ever, over you, an Observer.","Quran 4:1"]],
-  sin:[["Allah is always watching, and He is also Al-Ghafur. Make istighfar now, {n}.","Quran 4:1 · 39:53"],["O My servants who have transgressed against themselves, do not despair of the mercy of Allah.","Quran 39:53"],["Allah stretches out His hand at night to accept the repentance of the one who sinned by day.","Sahih Muslim 2759"]],
-  repent:[["Allah loves those who turn to Him in repentance.","Quran 2:222"]]
+  sin:[["Allah is always watching, and He is also Al-Ghafur. Make istighfar now, {n}.","Quran 4:1 · 39:53"],["O My servants who have transgressed against themselves, do not despair of the mercy of Allah.","Quran 39:53"],["Allah stretches out His hand at night to accept the repentance of the one who sinned by day.","Sahih Muslim 2759"],["Whatever strikes you of disaster is for what your hands have earned, and He pardons much.","Quran 42:30"],["Sins close doors of barakah and rizq, {n}. Istighfar opens them again. Do it now.",""]],
+  repent:[["Allah loves those who turn to Him in repentance.","Quran 2:222"],["Ask forgiveness of your Lord. He will send rain upon you in abundance and give you increase in wealth and children.","Quran 71:10–12"],["Remorse is repentance.","Sunan Ibn Majah 4252"]]
 };
 function nudge(kind){
   const L=NUDGE[kind];if(!L)return;const [q,ref]=L[Math.floor(Math.random()*L.length)],el=$('#nudge');
@@ -677,9 +710,11 @@ function render(){
   if(!cfg)return;
   document.documentElement.dataset.theme=cfg.settings.theme||'light';
   if(tab==='dl')tab='today';
-  $('#tabs').innerHTML=[['deen','Deen'],['today','Dunya'],['cal','Calendar'],['log','Log'],['week','Review'],['rew','Rewards']]
-    .map(([k,l])=>`<button class="${tab===k?'on':''}" data-tab="${k}">${l}</button>`).join('');
-  $('#fab').innerHTML=`<button class="b2" data-act="log">⏱ Log</button><button class="b3" data-act="${activeOut()?'back':'out'}">${activeOut()?"🏠 Back":'🚪 Out'}</button><button class="b3" data-act="${cfg.sleep.on?'wake':'sleep'}">${cfg.sleep.on?'☀️ Awake':'😴 Sleep'}</button><button class="b1" data-act="addtask">＋</button>`;
+  const nw=new Date();$('#hdate').textContent=nw.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' · '+hhmm(nw);
+  document.querySelectorAll('.hic').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  const NI=[['deen','🕌','Deen'],['today','📚','Dunya'],['+','',''],['log','⏱','Log'],['week','📊','Review']];
+  $('#bnav').innerHTML=NI.map(([k,i,l])=>k==='+'?`<button class="bplus" data-act="sheet" aria-label="Quick actions">＋</button>`:`<button class="bitem ${tab===k?'on':''}" data-tab="${k}"><span>${i}</span>${l}</button>`).join('');
+  if(0)$('#fab').innerHTML=`<button class="b2" data-act="log">⏱ Log</button><button class="b3" data-act="${activeOut()?'back':'out'}">${activeOut()?"🏠 Back":'🚪 Out'}</button><button class="b3" data-act="${cfg.sleep.on?'wake':'sleep'}">${cfg.sleep.on?'☀️ Awake':'😴 Sleep'}</button><button class="b1" data-act="addtask">＋</button>`;
   $('#sync').textContent='';
   $('#view').innerHTML=({today:vToday,deen:vDeen,dl:vToday,cal:vCal,log:vLog,week:vWeek,rew:vRew,set:vSet}[tab])();
   updateTray();barMode='';tickBar();
@@ -822,8 +857,8 @@ function periodHTML(){
 }
 function heroHTML(k,label,p,tr='dunya'){
   const x=TRACK[tr].total(),l=tLevel(tr,x),a=tStart(tr,l),b=tStart(tr,l+1),C=2*Math.PI*22,dx=dayParts(k)[tr];
-  return `<div class="card"><div class="mini-hero">
-    <div class="ring"><svg width="56" height="56" viewBox="0 0 56 56"><circle cx="28" cy="28" r="22" fill="none" stroke="var(--soft)" stroke-width="7"/><circle cx="28" cy="28" r="22" fill="none" stroke="var(--teal2)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p/100)}" transform="rotate(-90 28 28)"/></svg><b class="num">${p}%</b></div>
+  return `<div class="card herocard ${tr}" data-tab="rew" style="cursor:pointer"><div class="mini-hero">
+    <div class="ring"><svg width="56" height="56" viewBox="0 0 56 56"><circle cx="28" cy="28" r="22" fill="none" stroke="#ffffff99" stroke-width="7"/><circle cx="28" cy="28" r="22" fill="none" stroke="var(--lavT)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p/100)}" transform="rotate(-90 28 28)"/></svg><b class="num">${p}%</b></div>
     <div style="flex:1;min-width:0"><div class="row"><b>${label}</b><span class="muted num" style="font-size:12px">${tr==='deen'?'Deen':'Dunya'} Lv ${l} · ${x} XP</span></div>
     <div class="bar"><i style="width:${Math.min(100,(x-a)/(b-a)*100)}%"></i></div>
     <div class="pills" style="margin-top:2px"><span class="chip">🔥 ${streak()} day streak</span><span class="chip num">today ${dx>=0?'+':''}${dx} XP</span><span class="chip">${tTitle(tr,l)}</span></div></div></div>
@@ -859,11 +894,11 @@ function dlCard(){
 }
 function vDeen(){
   const k=todayKey(),sk=salahDay(),sd=days[sk],ex=periodOn(k),ws=applicable(k).filter(t=>isWorship(t)&&!(ex&&days[k]?.done?.[t.id]==null)),sn=ex?0:5,sdone=ex?0:SAL.filter(([n])=>/ontime|late/.test(sd?.salah?.[n]||'')).length,tot=ws.length+sn,p=tot?Math.round((itemsDone(k,ws)+sdone)/tot*100):0;
-  return `${heroHTML(k,'Deen today',p,'deen')}${istBanner()}${salahHTML()}${periodHTML()}${ptHTML(k)}${listHTML(k,true,true)}`;
+  return `<div class="ptitle"><h2>Deen</h2><span>${esc(cfg.settings.name||'')}</span></div>${heroHTML(k,'Deen today',p,'deen')}${istBanner()}${salahHTML()}${listHTML(k,true,true)}${sinHTML()}${ptHTML(k)}${periodHTML()}`;
 }
 function vToday(){
   const k=todayKey();
-  return `${heroHTML(k,'Dunya today',pct(k),'dunya')}${updBanner()}${sleepBanner()}${tripBanner()}${outBanner()}${istBanner()}${capHTML()}${qaHTML()}${listHTML(k,true,false)}${dlCard()}`;
+  return `<div class="ptitle"><h2>Dunya</h2><span>${fmtH(capacity().avail)} left today</span></div>${heroHTML(k,'Dunya today',pct(k),'dunya')}${updBanner()}${sleepBanner()}${tripBanner()}${outBanner()}${istBanner()}${capHTML()}${qaHTML()}${listHTML(k,true,false)}${dlCard()}`;
 }
 function vTodayOld(){
   const k=todayKey(),p=pct(k),x=totalXP(),l=levelOf(x),a=lvlStart(l),b=lvlStart(l+1),f=free(k),C=2*Math.PI*38;
@@ -932,6 +967,7 @@ function vWeek(){
   return `<div class="card"><b>Last 7 days</b><div class="wk">${ks.map(k=>`<div><i style="height:${Math.max(3,pct(k))}%;${pct(k)<40?'background:var(--red)':pct(k)<80?'background:var(--gold)':''}"></i>${['S','M','T','W','T','F','S'][new Date(k+'T12:00').getDay()]}<br>${pct(k)}%</div>`).join('')}</div></div>
   <div class="card"><div class="h3row"><h3>Salah this week</h3><small>${sal.ontime+sal.late} prayed</small></div><div class="stat"><div>In its time<b class="pos">${sal.ontime}</b></div><div>Late / qada<b>${sal.late}</b></div><div>Missed<b class="${sal.missed?'neg':''}">${sal.missed}</b></div><div>Not marked<b>${sal.unmarked}</b></div>${sal.excused?`<div>Excused<b>${sal.excused}</b></div>`:''}</div>
   <div class="dual"><div>🕌 Deen XP<br><b class="num">${pd.deen}</b></div><div>📚 Dunya XP<br><b class="num">${pd.dunya}</b></div></div></div>
+  ${(()=>{const a=sinWeek(t),b=sinWeek(addDays(t,-7));return `<div class="card"><div class="h3row"><h3>🧭 Sins</h3><small>vs last week</small></div><div class="stat"><div>Times<b>${a.n} <span class="muted" style="font-size:12px">/ ${b.n}</span></b></div><div>Time<b>${fmtH(a.min)}</b></div><div>Repented<b>${a.n?a.rep+'%':'—'}</b></div><div>Clean days<b>${a.clean}</b></div></div></div>`})()}
   <div class="card info"><h3>Focus for next week</h3><div>${esc(verdict)}</div></div>
   <div class="card"><div class="stat">
     <div>Average<b>${avg}%</b></div><div>XP earned<b>${xp}</b></div><div>Study logged<b>${h(mins.study)}</b></div><div>Islamic logged<b>${h(mins.islamic)}</b></div>
@@ -976,6 +1012,7 @@ function vSet(){
   <label>Hours per day I can work</label><input type="number" min="1" max="16" step="0.5" data-set="dailyHours" value="${s.dailyHours}"></div>
   <div class="card"><b>You &amp; salah</b>
   <label>Your name (used in messages)</label><input data-set="name" value="${esc(s.name||'')}" type="text">
+  <label><input type="checkbox" data-set="muhasaba" ${s.muhasaba!==false?'checked':''}> Ask me each night whether I sinned (muhasaba), and remind me of the weekly review on Fridays</label>
   <label><input type="checkbox" data-set="salahAlerts" ${s.salahAlerts?'checked':''}> Notify me when each prayer begins, and 25 min before it ends if I haven't marked it</label></div>
   <div class="card"><b>Sections</b>
   <label><input type="checkbox" data-set="groupSec" ${s.groupSec?'checked':''}> Group Today's tasks by section (off = one simple list)</label>
@@ -1080,6 +1117,44 @@ function dlModal(id){
   <label>Section</label><select id="d-sec">${cfg.sections.map(s=>`<option value="${s.id}" ${x?.sec===s.id?'selected':''}>${esc(s.icon)} ${esc(s.name)}</option>`).join('')}</select>
   <div class="row" style="margin-top:14px">${x?`<button class="btn d" data-act="dldel" data-id="${x.id}">Delete</button>`:'<span></span>'}<span><button class="btn" data-close>Cancel</button> <button class="btn p" data-act="dlsave" data-id="${x?.id||''}">Save</button></span></div>`);
 }
+function sheet(){
+  const out=activeOut(),ft=cfg.freeT,sl=cfg.sleep.on;
+  const T=[['log','⏱','Log activity'],['addtask','✅','New task'],['dlnew','⏳','New deadline'],[ft?'freestop':'freestart','🎮',ft?'Stop free time':'Start free time'],
+    [out?'back':'out',out?'🏠':'🚪',out?"I'm back":'Going out'],[sl?'wake':'sleep',sl?'☀️':'😴',sl?"I'm awake":'Going to sleep'],['sinlog','🧭','Sin check'],['trip','✈️','Plan a trip']];
+  modal(`<div class="row"><h2 style="margin:0">Quick actions</h2><button class="ic" data-close aria-label="Close">✕</button></div><div class="tiles">${T.map(([a,i,l])=>`<button class="tile ${(a==='freestop'||a==='back'||a==='wake')?'hot':''}" data-act="${a}"><i>${i}</i>${l}</button>`).join('')}</div>`);
+}
+function sinModal(){
+  sinModal.st={min:15,guilt:3,rep:''};
+  modal(`<h2 style="margin:0 0 2px">Sin check</h2><p class="muted" style="margin:0">No details asked. Just honesty between you and Allah. Saved only on this phone.</p>
+  <label>How long did it last?</label><div id="smin">${[5,15,30,60,120].map(m=>`<button type="button" class="pill2 ${m===15?'on':''}" data-smin="${m}">${fmtH(m)}</button>`).join(' ')} <input id="s-min" class="mini num" type="number" min="1" placeholder="min"></div>
+  <label>How guilty do you feel?</label><div class="guilt" id="sg">${['😐','😕','😔','😢','💔'].map((e,i)=>`<button type="button" data-sg="${i+1}" class="${i===2?'on':''}">${e}<small>${['a little','some','guilty','very','deeply'][i]}</small></button>`).join('')}</div>
+  <label>Have you repented?</label><div class="seg2" id="srep" style="width:max-content"><button type="button" data-srep="yes">Yes, I repented</button><button type="button" data-srep="no">Not yet</button></div>
+  <div class="row" style="margin-top:16px"><button class="btn" data-close>Cancel</button><button class="btn p" data-act="savesin">Save</button></div>`);
+}
+function sinWeek(endK){
+  const ks=[...Array(7)].map((_,i)=>addDays(endK,i-6));let n=0,min=0,g=0,r=0,clean=0;const per=[];
+  ks.forEach(k=>{const L=(days[k]?.logs||[]).filter(l=>l.cat==='sin');per.push(L.length);n+=L.length;L.forEach(l=>{min+=l.min||0;g+=l.guilt||0;if(l.rep==='yes')r++});if(days[k]?.muh==='clean'&&!L.length)clean++});
+  return {ks,per,n,min,guilt:n?(g/n):0,rep:n?Math.round(r/n*100):100,clean};
+}
+function sinHTML(){
+  const k=todayKey(),d=days[k],L=(d?.logs||[]).filter(l=>l.cat==='sin'),a=sinWeek(k),b=sinWeek(addDays(k,-7));
+  const pend=[];for(let i=0;i<14;i++){const dk=addDays(k,-i);(days[dk]?.logs||[]).forEach(l=>{if(l.cat==='sin'&&l.rep==='no')pend.push([dk,l])})}
+  const q=!d?.muh&&!L.length?`<div style="margin:4px 0 10px"><div style="font-weight:600;margin-bottom:8px">Today's muhasaba: did you commit a sin today?</div><div class="row" style="justify-content:flex-start;gap:8px"><button class="btn b" data-act="muhclean">No, alhamdulillah</button><button class="btn" data-act="sinlog">Yes</button></div></div>`
+    :`<div class="row" style="margin:2px 0 8px"><span class="muted" style="font-size:13px">${L.length?`${L.length} logged today`:'✓ Today marked clean. Alhamdulillah.'}</span><button class="linkbtn" data-act="sinlog">${L.length?'Log another':'Log a sin'}</button></div>`;
+  const arrow=(x,y,lowGood)=>x===y?'<span class="muted">=</span>':((x<y)===lowGood?'<span class="pos">▲ better</span>':'<span class="neg">▼ worse</span>');
+  const verdict=!a.n&&!b.n?'No sins logged in two weeks. Keep guarding yourself.':a.n<b.n||(a.n===b.n&&a.min<b.min)?'Better than last week. Alhamdulillah, keep going.':a.n>b.n||a.min>b.min?'A harder week than the last. Repent, and plan around what triggered it.':'About the same as last week.';
+  return `<div class="card"><div class="h3row"><h3>🧭 Sin tracker</h3><small>last 7 days</small></div>${q}
+  <div class="mbars">${a.ks.map((dk,i)=>`<div><i class="${a.per[i]?'':'z'}" style="height:${a.per[i]?Math.min(100,25*a.per[i]):6}%"></i>${['S','M','T','W','T','F','S'][new Date(dk+'T12:00').getDay()]}</div>`).join('')}</div>
+  <div class="alert ${a.n<b.n||(!a.n&&!b.n)?'':'warn2'}" style="${a.n<b.n||(!a.n&&!b.n)?'background:var(--teal2);color:var(--blueT)':''}">${verdict}</div>
+  <table class="cmp"><tr><td class="muted">This week vs last</td><td><b>This</b></td><td class="muted">Last</td><td></td></tr>
+  <tr><td>Times</td><td>${a.n}</td><td class="muted">${b.n}</td><td>${arrow(a.n,b.n,true)}</td></tr>
+  <tr><td>Total time</td><td>${fmtH(a.min)}</td><td class="muted">${fmtH(b.min)}</td><td>${arrow(a.min,b.min,true)}</td></tr>
+  <tr><td>Repented</td><td>${a.n?a.rep+'%':'—'}</td><td class="muted">${b.n?b.rep+'%':'—'}</td><td>${a.n&&b.n?arrow(a.rep,b.rep,false):''}</td></tr>
+  <tr><td>Avg guilt</td><td>${a.n?a.guilt.toFixed(1)+'/5':'—'}</td><td class="muted">${b.n?b.guilt.toFixed(1)+'/5':'—'}</td><td></td></tr>
+  <tr><td>Clean days marked</td><td>${a.clean}</td><td class="muted">${b.clean}</td><td>${arrow(a.clean,b.clean,false)}</td></tr></table>
+  ${pend.length?`<div style="margin-top:12px"><b style="font-size:14px">Not yet repented</b>${pend.map(([dk,l])=>`<div class="row" style="padding:7px 0;border-top:1px solid var(--line)"><span class="muted" style="font-size:13px">${esc(dk)} · ${fmtH(l.min||0)}</span><button class="btn p" data-act="sinrep" data-day="${dk}" data-id="${l.id}">I've repented</button></div>`).join('')}</div>`:''}
+  <p class="muted" style="font-size:12px;margin:10px 0 0">Guilt is a sign of a living heart, not something to hide. Clean days give no XP on purpose, so there's never a reason to answer anything but the truth.</p></div>`;
+}
 function tripModal(){
   modal(`<h2 style="margin:0 0 4px">Plan a trip</h2><p class="muted" style="margin:0">During the trip only worship reminders stay on. Days with nothing done are excused, and become catch-up work afterwards.</p>
   <label>Where / what</label><input id="t-name" placeholder="e.g. Cox's Bazar with family">
@@ -1123,10 +1198,10 @@ function revModal(){
 
 /* ---------- actions ---------- */
 document.addEventListener('click',async e=>{
-  const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;render();return}
+  const tb=e.target.closest('[data-tab]');if(tb){const ch=tab!==tb.dataset.tab;tab=tb.dataset.tab;if($('#modal').classList.contains('on'))closeModal();render();if(ch)scrollTo(0,0);return}
   const dy=e.target.closest('[data-day]');if(dy){calSel=dy.dataset.day;render();return}
   const mo=e.target.closest('[data-mon]');if(mo){const [y,m]=calMonth.split('-').map(Number);const d=new Date(y,m-1+Number(mo.dataset.mon),1);calMonth=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;render();return}
-  const ct=e.target.closest('[data-cat]');if(ct){logModal.cat=ct.dataset.cat;document.querySelectorAll('#cats button').forEach(b=>b.classList.toggle('on',b===ct));$('#l-topicwrap').style.display=ct.dataset.cat==='study'?'':'none';return}
+  const ct=e.target.closest('[data-cat]');if(ct&&ct.dataset.cat==='sin'){sinModal();return}if(ct){logModal.cat=ct.dataset.cat;document.querySelectorAll('#cats button').forEach(b=>b.classList.toggle('on',b===ct));$('#l-topicwrap').style.display=ct.dataset.cat==='study'?'':'none';return}
   const b=e.target.closest('[data-act]');if(!b)return;
   const act=b.dataset.act,id=b.dataset.id,k=todayKey();
   if(act==='toggle'){
@@ -1135,7 +1210,7 @@ document.addEventListener('click',async e=>{
     save(k);render();
   }else if(act==='ist'){
     const d=day(k);d.ist.done++;
-    if(d.ist.done>=d.ist.need&&!d.ist.rewarded){d.ist.rewarded=true;d.ist.reward=(d.ist.reward||0)+5;toast('Istighfar complete. +5 XP.');nudge('repent')}
+    if(d.ist.done>=d.ist.need&&!d.ist.rewarded){d.ist.rewarded=true;d.ist.reward=(d.ist.reward||0)+5;d.logs.forEach(l=>{if(l.cat==='sin'&&l.rep==='no'){l.rep='yes';l.repAt=Date.now()}});toast('Istighfar complete. +5 Deen XP.');nudge('repent')}
     save(k);render();
   }else if(act==='addtask')taskModal(null,b.dataset.date||'');
   else if(act==='edit')taskModal(id);
@@ -1165,6 +1240,18 @@ document.addEventListener('click',async e=>{
   else if(act==='periodend'){modal(`<h2 style="margin:0 0 4px">Period ended</h2><label>Last day</label><input id="pe" type="date" value="${todayKey()}" max="${todayKey()}"><div class="row" style="margin-top:14px"><button class="btn" data-close>Cancel</button><button class="btn p" data-act="periodendsave">Save</button></div>`)}
   else if(act==='periodendsave'){const v=$('#pe').value;if(!v||v<cfg.period.start){toast('Check the date.');return}cfg.period.cycles.push({start:cfg.period.start,end:v});cfg.period.on=false;cfg.period.start='';saveCfg();closeModal();render();toast('Remember to make ghusl before your next prayer.')}
   else if(act==='updchk'){toast('Checking…');await checkUpdate(true);if(!updateAvail)toast('You have the latest version.')}
+  else if(act==='sheet')sheet();
+  else if(act==='dlnew')dlModal();
+  else if(act==='sinlog')sinModal();
+  else if(act==='savesin'){
+    const st=sinModal.st;if(!st.rep){toast('Choose whether you have repented.');return}
+    const min=Math.max(1,Number($('#s-min').value)||st.min);
+    addLog(k,'sin',min,'');const d=day(k),l=d.logs[d.logs.length-1];l.guilt=st.guilt;l.rep=st.rep;delete d.muh;
+    if(st.rep==='yes'){d.ist.need=Math.max(d.ist.done,d.ist.need-cfg.settings.ist);l.repAt=Date.now();setTimeout(()=>nudge('repent'),800)}
+    save(k);closeModal();tab='deen';render();toast(st.rep==='yes'?'Logged. May Allah accept your tawbah.':'Logged. Make istighfar now: the counter is on the Deen tab.');
+  }
+  else if(act==='sinrep'){const dk=b.dataset.day,d=day(dk),l=d.logs.find(x=>x.id===id);if(l){l.rep='yes';l.repAt=Date.now();l.repXP=5;save(dk);render();toast('+5 Deen XP · May Allah accept it.');nudge('repent')}}
+  else if(act==='muhclean'){day(k).muh='clean';save(k);render();toast('Alhamdulillah. Keep guarding yourself.')}
   else if(act==='adddeen'){taskModal(null,'');const ws=cfg.sections.find(s=>s.worship);if(ws){$('#f-sec').value=ws.id;$('#f-sec').dispatchEvent(new Event('change'))}}
   else if(act==='delsec'){
     const s=cfg.sections.find(x=>x.id===id);if(!s)return;
@@ -1194,8 +1281,8 @@ document.addEventListener('click',async e=>{
   else if(act==='fpause'){if(cfg.focus)startFocus(cfg.focus.kind,cfg.focus.id)}
   else if(act==='fdone')endFocus(true);
   else if(act==='fstop')endFocus(false);
-  else if(act==='freestart')startFree();
-  else if(act==='freestop')stopFree();
+  else if(act==='freestart'){closeModal();startFree()}
+  else if(act==='freestop'){closeModal();stopFree()}
   else if(act==='dltoggle'){
     const x=cfg.dls.find(x=>x.id===id);if(!x)return;
     if(x.done){x.done=false;if(x.doneDay&&days[x.doneDay]){delete days[x.doneDay].dlx[x.id];save(x.doneDay)}x.doneDay=''}
@@ -1223,7 +1310,7 @@ document.addEventListener('click',async e=>{
   else if(act==='canceltrip'){cfg.trip=null;saveCfg();render()}
   else if(act==='sleep')sleepModal();
   else if(act==='dosleep')goSleep();
-  else if(act==='wake')wakeUp();
+  else if(act==='wake'){closeModal();wakeUp()}
   else if(act==='out')outModal();
   else if(act==='saveout'){
     const where=$('#o-where').value.trim(),bt=$('#o-back').value;if(!where){toast('Say where you are going.');return}if(!bt){toast('Set a return time.');return}
@@ -1242,6 +1329,11 @@ document.addEventListener('click',async e=>{
 document.addEventListener('click',e=>{
   const m=e.target.closest('[data-qmin]');if(m){qa.min=+m.dataset.qmin;$('#qaM').value='';document.querySelectorAll('#qaMins .pill2').forEach(x=>x.classList.toggle('on',x===m));return}
   const t=e.target.closest('[data-qtype]');if(t){qa.type=t.dataset.qtype;document.querySelectorAll('#qaType button').forEach(x=>x.classList.toggle('on',x===t));$('#qaD').style.display=qa.type==='deadline'?'':'none';if(qa.type==='deadline')$('#qaD').focus();return}
+});
+document.addEventListener('click',e=>{
+  const m=e.target.closest('[data-smin]');if(m){sinModal.st.min=+m.dataset.smin;$('#s-min').value='';document.querySelectorAll('#smin .pill2').forEach(x=>x.classList.toggle('on',x===m));return}
+  const g=e.target.closest('[data-sg]');if(g){sinModal.st.guilt=+g.dataset.sg;document.querySelectorAll('#sg button').forEach(x=>x.classList.toggle('on',x===g));return}
+  const r=e.target.closest('[data-srep]');if(r){sinModal.st.rep=r.dataset.srep;document.querySelectorAll('#srep button').forEach(x=>x.classList.toggle('on',x===r));return}
 });
 document.addEventListener('input',e=>{if(e.target.id==='qaM')document.querySelectorAll('#qaMins .pill2').forEach(x=>x.classList.remove('on'));if(e.target.id==='qaS')qa.sec=e.target.value});
 document.addEventListener('submit',e=>{
