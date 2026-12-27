@@ -448,7 +448,7 @@ function markDoneItem(kind,it){
 /* ---------- free-time timer ---------- */
 function freeLeftLive(){const b=free(todayKey()).left;return cfg.freeT?b-(Date.now()-cfg.freeT.start)/60000:b}
 function startFree(){
-  const k=todayKey(),d=day(k);
+  const k=todayKey(),d=day(deenKey());
   if(d.ist.need>d.ist.done){toast('Finish your istighfar first.');return}
   if(free(k).left<=0){toast('No free time left today. Finish tasks to earn more.');return}
   if(cfg.focus)endFocus(false,true);
@@ -542,7 +542,7 @@ function sweep(){
   }
   for(const k of Object.keys(days)){
     const d=days[k];
-    if(k<tk&&!d.fin){const p=pct(k);d.bonus=p>=100?30:p>=80?15:0;
+    if(k<deenKey()&&!d.fin){const p=pct(k);d.bonus=p>=100?30:p>=80?15:0;
       if(tripOn(k)&&p===0&&!d.excused){d.excused=true;cfg.makeup.debt+=cfg.settings.makeupMin;cfg.makeup.total+=cfg.settings.makeupMin;saveCfg()}
       d.fin=true;save(k);changed=true}
   }
@@ -760,7 +760,7 @@ function ptHTML(k){
   <div class="pills" style="margin-top:8px"><span class="pill">🌅 Sunrise ${p.sunrise}</span><span class="pill">🌗 Midnight ${n.mid}</span><span class="pill g">🌙 Last third of the night ${n.third}</span></div></div>`;
 }
 function istBanner(){
-  const d=days[todayKey()];if(!d||d.ist.need<=d.ist.done)return '';
+  const d=days[deenKey()];if(!d||d.ist.need<=d.ist.done)return '';
   return `<div class="card warn"><h3>Make istighfar</h3><div>You logged a sin. Say <b>Astaghfirullah</b> with your heart, tap once per repetition. Recreation stays locked until you finish.</div>
   <div class="row" style="margin-top:6px"><b>${d.ist.done} / ${d.ist.need}</b></div><button class="tap" data-act="ist">أستغفر الله · tap</button></div>`;
 }
@@ -838,6 +838,8 @@ function vDl(){
   <div class="card"><label>Daily hours you can work on future days (used for at-risk warnings)</label><input type="number" min="1" max="16" step="0.5" data-set="dailyHours" value="${cfg.settings.dailyHours}"></div>`;
 }
 function salahDay(){const t=todayKey();return nowMin()<toMin(prayers(t).fajr)?addDays(t,-1):t}
+const deenKey=()=>salahDay();
+function dunyaPct(k){const ts=applicable(k).filter(t=>!isWorship(t)),pl=pulledOn(k),n=ts.length+pl.length;if(!n)return 0;return Math.round((itemsDone(k,ts)+pl.filter(x=>x.done).length)/n*100)}
 function salahWin(k,n){const p=prayers(k),nx=prayers(addDays(k,1));const W={fajr:[p.fajr,p.sunrise],dhuhr:[p.dhuhr,p.asr],asr:[p.asr,p.maghrib],maghrib:[p.maghrib,p.isha],isha:[p.isha,nx.fajr]};
   const [s,e]=W[n];const st=tsAt(k,s);let en=tsAt(n==='isha'?addDays(k,1):k,e);return {s,e,st,en}}
 function salahHTML(){
@@ -893,12 +895,12 @@ function dlCard(){
     ${done.length?`<details style="margin-top:6px"><summary class="muted" style="font-size:13px;cursor:pointer">${done.length} completed</summary>${done.map(x=>dlRow(x,'dl')).join('')}</details>`:''}</div>`;
 }
 function vDeen(){
-  const k=todayKey(),sk=salahDay(),sd=days[sk],ex=periodOn(k),ws=applicable(k).filter(t=>isWorship(t)&&!(ex&&days[k]?.done?.[t.id]==null)),sn=ex?0:5,sdone=ex?0:SAL.filter(([n])=>/ontime|late/.test(sd?.salah?.[n]||'')).length,tot=ws.length+sn,p=tot?Math.round((itemsDone(k,ws)+sdone)/tot*100):0;
-  return `<div class="ptitle"><h2>Deen</h2><span>${esc(cfg.settings.name||'')}</span></div>${heroHTML(k,'Deen today',p,'deen')}${istBanner()}${salahHTML()}${listHTML(k,true,true)}${sinHTML()}${ptHTML(k)}${periodHTML()}`;
+  const k=deenKey(),sk=salahDay(),sd=days[sk],ex=periodOn(k),ws=applicable(k).filter(t=>isWorship(t)&&!(ex&&days[k]?.done?.[t.id]==null)),sn=ex?0:5,sdone=ex?0:SAL.filter(([n])=>/ontime|late/.test(sd?.salah?.[n]||'')).length,tot=ws.length+sn,p=tot?Math.round((itemsDone(k,ws)+sdone)/tot*100):0;
+  return `<div class="ptitle"><h2>Deen</h2><span>Fajr → Fajr · ${esc(cfg.settings.name||'')}</span></div>${heroHTML(k,k===todayKey()?'Deen today':'Deen · until Fajr '+prayers(todayKey()).fajr,p,'deen')}${istBanner()}${salahHTML()}${listHTML(k,true,true)}${sinHTML()}${ptHTML(k)}${periodHTML()}`;
 }
 function vToday(){
   const k=todayKey();
-  return `<div class="ptitle"><h2>Dunya</h2><span>${fmtH(capacity().avail)} left today</span></div>${heroHTML(k,'Dunya today',pct(k),'dunya')}${updBanner()}${sleepBanner()}${tripBanner()}${outBanner()}${istBanner()}${capHTML()}${qaHTML()}${listHTML(k,true,false)}${dlCard()}`;
+  return `<div class="ptitle"><h2>Dunya</h2><span>00:00 → 24:00 · ${fmtH(capacity().avail)} left today</span></div>${heroHTML(k,'Dunya today',dunyaPct(k),'dunya')}${updBanner()}${sleepBanner()}${tripBanner()}${outBanner()}${istBanner()}${capHTML()}${qaHTML()}${listHTML(k,true,false)}${dlCard()}`;
 }
 function vTodayOld(){
   const k=todayKey(),p=pct(k),x=totalXP(),l=levelOf(x),a=lvlStart(l),b=lvlStart(l+1),f=free(k),C=2*Math.PI*38;
@@ -1137,7 +1139,7 @@ function sinWeek(endK){
   return {ks,per,n,min,guilt:n?(g/n):0,rep:n?Math.round(r/n*100):100,clean};
 }
 function sinHTML(){
-  const k=todayKey(),d=days[k],L=(d?.logs||[]).filter(l=>l.cat==='sin'),a=sinWeek(k),b=sinWeek(addDays(k,-7));
+  const k=deenKey(),d=days[k],L=(d?.logs||[]).filter(l=>l.cat==='sin'),a=sinWeek(k),b=sinWeek(addDays(k,-7));
   const pend=[];for(let i=0;i<14;i++){const dk=addDays(k,-i);(days[dk]?.logs||[]).forEach(l=>{if(l.cat==='sin'&&l.rep==='no')pend.push([dk,l])})}
   const q=!d?.muh&&!L.length?`<div style="margin:4px 0 10px"><div style="font-weight:600;margin-bottom:8px">Today's muhasaba: did you commit a sin today?</div><div class="row" style="justify-content:flex-start;gap:8px"><button class="btn b" data-act="muhclean">No, alhamdulillah</button><button class="btn" data-act="sinlog">Yes</button></div></div>`
     :`<div class="row" style="margin:2px 0 8px"><span class="muted" style="font-size:13px">${L.length?`${L.length} logged today`:'✓ Today marked clean. Alhamdulillah.'}</span><button class="linkbtn" data-act="sinlog">${L.length?'Log another':'Log a sin'}</button></div>`;
@@ -1205,11 +1207,11 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const act=b.dataset.act,id=b.dataset.id,k=todayKey();
   if(act==='toggle'){
-    const t=cfg.tasks.find(x=>x.id===id),d=day(k);
+    const t=cfg.tasks.find(x=>x.id===id),k=isWorship(t)&&tab==='deen'?deenKey():todayKey(),d=day(k);
     if(d.done[id]!=null)delete d.done[id];else{d.done[id]=t.xp;toastXP(t.xp,t.name);if(isWorship(t))nudge('good');if(pct(k)>=100)toast('Alhamdulillah. 100% today. Bonus applies at day close.')}
     save(k);render();
   }else if(act==='ist'){
-    const d=day(k);d.ist.done++;
+    const k=deenKey(),d=day(k);d.ist.done++;
     if(d.ist.done>=d.ist.need&&!d.ist.rewarded){d.ist.rewarded=true;d.ist.reward=(d.ist.reward||0)+5;d.logs.forEach(l=>{if(l.cat==='sin'&&l.rep==='no'){l.rep='yes';l.repAt=Date.now()}});toast('Istighfar complete. +5 Deen XP.');nudge('repent')}
     save(k);render();
   }else if(act==='addtask')taskModal(null,b.dataset.date||'');
@@ -1245,13 +1247,13 @@ document.addEventListener('click',async e=>{
   else if(act==='sinlog')sinModal();
   else if(act==='savesin'){
     const st=sinModal.st;if(!st.rep){toast('Choose whether you have repented.');return}
-    const min=Math.max(1,Number($('#s-min').value)||st.min);
+    const min=Math.max(1,Number($('#s-min').value)||st.min),k=deenKey();
     addLog(k,'sin',min,'');const d=day(k),l=d.logs[d.logs.length-1];l.guilt=st.guilt;l.rep=st.rep;delete d.muh;
     if(st.rep==='yes'){d.ist.need=Math.max(d.ist.done,d.ist.need-cfg.settings.ist);l.repAt=Date.now();setTimeout(()=>nudge('repent'),800)}
     save(k);closeModal();tab='deen';render();toast(st.rep==='yes'?'Logged. May Allah accept your tawbah.':'Logged. Make istighfar now: the counter is on the Deen tab.');
   }
   else if(act==='sinrep'){const dk=b.dataset.day,d=day(dk),l=d.logs.find(x=>x.id===id);if(l){l.rep='yes';l.repAt=Date.now();l.repXP=5;save(dk);render();toast('+5 Deen XP · May Allah accept it.');nudge('repent')}}
-  else if(act==='muhclean'){day(k).muh='clean';save(k);render();toast('Alhamdulillah. Keep guarding yourself.')}
+  else if(act==='muhclean'){const k=deenKey();day(k).muh='clean';save(k);render();toast('Alhamdulillah. Keep guarding yourself.')}
   else if(act==='adddeen'){taskModal(null,'');const ws=cfg.sections.find(s=>s.worship);if(ws){$('#f-sec').value=ws.id;$('#f-sec').dispatchEvent(new Event('change'))}}
   else if(act==='delsec'){
     const s=cfg.sections.find(x=>x.id===id);if(!s)return;
@@ -1266,7 +1268,7 @@ document.addEventListener('click',async e=>{
   else if(act==='log')logModal();
   else if(act==='savelog'){
     const cat=logModal.cat;if(!cat){toast('Choose an activity.');return}
-    const d=day(k);if(cat==='rest'&&d.ist.need>d.ist.done){toast('Finish your istighfar first.');return}
+    const d=day(deenKey());if(cat==='rest'&&d.ist.need>d.ist.done){toast('Finish your istighfar first.');return}
     const min=Math.max(5,Math.min(600,Number($('#l-min').value)||60));
     const r=addLog(k,cat,min,$('#l-note').value.trim());
     const topic=cat==='study'?$('#l-topic').value.trim():'';if(topic)addRev(topic,k);
