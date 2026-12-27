@@ -666,9 +666,9 @@ function closeModal(){$('#modal').classList.remove('on');$('#box').innerHTML=''}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-close]'))closeModal()});
 
 /* ---------- views ---------- */
-async function checkUpdate(){
+async function checkUpdate(force){
   if(!APP_BUILD)return;
-  const last=Number(localStorage.getItem('iq_updchk')||0);if(Date.now()-last<3*3600e3&&!updateAvail)return;
+  const last=Number(localStorage.getItem('iq_updchk')||0);if(!force&&Date.now()-last<10*60e3&&!updateAvail)return;
   try{localStorage.setItem('iq_updchk',Date.now());const r=await fetch('https://api.github.com/repos/Jahin789/ihsan-quest/releases/tags/latest',{cache:'no-store'});const j=await r.json();
     const n=Number((/Build (\d+)/.exec(j.name||'')||[])[1]||0);const u=n>APP_BUILD?n:0;if(u!==updateAvail){updateAvail=u;render()}}catch{}
 }
@@ -1000,7 +1000,7 @@ function vSet(){
   <div class="card"><b>Rules</b>
   <label>Istighfar repetitions required after a sin</label><input type="number" min="1" max="1000" data-set="ist" value="${s.ist}">
   <label>Base free time per day (minutes)</label><input type="number" min="0" max="600" data-set="baseFree" value="${s.baseFree}"></div>
-  <div class="card muted">App build ${APP_BUILD||'dev'}${updateAvail?' · update available':''}</div>
+  <div class="card"><div class="row"><span class="muted">App build ${APP_BUILD||'dev'}${updateAvail?` · <b>build ${updateAvail} available</b>`:''}</span>${updateAvail?`<a class="btn p" style="text-decoration:none" href="${APK_URL}" target="_blank">⬇ Download</a>`:'<button class="btn" data-act="updchk">Check for updates</button>'}</div></div>
   <div class="card"><b>Backup</b><p class="muted">Your data lives only on this phone. Uninstalling the app deletes it. Copy a backup now and then, and paste it somewhere safe (e.g. a note or email to yourself).</p>
   <button class="btn p" data-act="bkcopy">Copy backup</button>
   <label>Restore from a backup</label><textarea id="bk-in" rows="3" placeholder="Paste backup text here"></textarea><button class="btn d" data-act="bkload" style="margin-top:6px">Restore (replaces current data)</button></div>`;
@@ -1164,6 +1164,7 @@ document.addEventListener('click',async e=>{
   else if(act==='periodsave'){const v=$('#pd').value;if(!v)return;cfg.period.on=true;cfg.period.start=v;saveCfg();closeModal();render();toast('Take care of yourself. Dhikr and du‘a still count.')}
   else if(act==='periodend'){modal(`<h2 style="margin:0 0 4px">Period ended</h2><label>Last day</label><input id="pe" type="date" value="${todayKey()}" max="${todayKey()}"><div class="row" style="margin-top:14px"><button class="btn" data-close>Cancel</button><button class="btn p" data-act="periodendsave">Save</button></div>`)}
   else if(act==='periodendsave'){const v=$('#pe').value;if(!v||v<cfg.period.start){toast('Check the date.');return}cfg.period.cycles.push({start:cfg.period.start,end:v});cfg.period.on=false;cfg.period.start='';saveCfg();closeModal();render();toast('Remember to make ghusl before your next prayer.')}
+  else if(act==='updchk'){toast('Checking…');await checkUpdate(true);if(!updateAvail)toast('You have the latest version.')}
   else if(act==='adddeen'){taskModal(null,'');const ws=cfg.sections.find(s=>s.worship);if(ws){$('#f-sec').value=ws.id;$('#f-sec').dispatchEvent(new Event('change'))}}
   else if(act==='delsec'){
     const s=cfg.sections.find(x=>x.id===id);if(!s)return;
