@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Ihsan Quest</title>
-<meta name="claude:search" content="A personal daily discipline game: sectioned to-do lists (Islamic, study, daily, day-specific), a calendar, prayer-time-anchored reminders, check-ins a few times a day, a capacity bar of hours left versus planned work, deadline countdowns with at-risk warnings, focus and free-time timers, a going-out log, spaced revision reminders, a weekly review, XP and levels, streaks, earned free time, penalties for missed urgent tasks, and an istighfar counter. Dark look with pastel pink, blue and yellow accents. Includes a five-prayer salah tracker and a period tracker. Also known as habit tracker, productivity RPG, Islamic habit tracker.">
+<meta name="claude:search" content="A personal daily discipline game: sectioned to-do lists (Islamic, study, daily, day-specific), a calendar, prayer-time-anchored reminders, check-ins a few times a day, a capacity bar of hours left versus planned work, deadline countdowns with at-risk warnings, focus and free-time timers, a going-out log, spaced revision reminders, a weekly review, XP and levels, streaks, earned free time, penalties for missed urgent tasks, and an istighfar counter. Dark look with pastel pink, blue and yellow accents. Includes a sleep tracker, a five-prayer salah tracker and a period tracker. Also known as habit tracker, productivity RPG, Islamic habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -70,6 +70,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mbars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:10px;color:var(--mute);height:100%}
 .mbars i{display:block;width:100%;border-radius:6px;background:var(--red);min-height:3px}
 .mbars i.z{background:var(--teal2)}
+.i{width:1.15em;height:1.15em;vertical-align:-.2em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.bitem span .i{width:23px;height:23px;stroke-width:1.9}.bitem span{filter:none!important}
+.bplus .i{width:26px;height:26px;stroke-width:2.4;vertical-align:middle}
+.hic .i{width:19px;height:19px}.tile i .i{width:22px;height:22px;color:var(--lavT)}.tile.hot i .i{color:var(--lavT)}
+.chk .i{width:15px;height:15px;stroke-width:3}.sbtn .st .i{width:17px;height:17px;stroke-width:2.6}
+.brandi .i{width:22px;height:22px;color:var(--lavT);stroke-width:2.2;vertical-align:-.22em}
+.pips{display:flex;gap:3px;justify-content:center;margin:4px 0 2px}.pips i{width:6px;height:14px;border-radius:3px;background:var(--line)}.pips i.on{background:var(--red)}
+.sleepbars{display:flex;gap:6px;align-items:flex-end;height:96px;margin-top:10px;position:relative}
+.sleepbars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px;color:var(--mute)}
+.sleepbars i{display:block;width:100%;border-radius:8px 8px 3px 3px;background:var(--teal2);min-height:3px}.sleepbars i.low{background:var(--gold)}
+.sleepbars .tl{position:absolute;left:0;right:0;border-top:1.5px dashed var(--teal);pointer-events:none}
 .secrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.secrow:first-of-type{border-top:0}
 </style>
 </head>
@@ -198,8 +209,8 @@ input.mini[type=number]{width:72px}
 </style>
 
 <header class="top">
-  <div class="brand"><div><h1>🌙 Ihsan Quest</h1><div class="muted num" id="hdate" style="font-size:12px"></div></div>
-  <div class="hicons"><button class="hic" data-tab="cal" aria-label="Calendar">📅</button><button class="hic" data-tab="rew" aria-label="Rewards">🏅</button><button class="hic" data-tab="set" aria-label="Settings">⚙️</button></div><span id="sync" hidden></span></div>
+  <div class="brand"><div><h1><span class="brandi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span> Ihsan Quest</h1><div class="muted num" id="hdate" style="font-size:12px"></div></div>
+  <div class="hicons"><button class="hic" data-tab="cal" aria-label="Calendar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/></svg></button><button class="hic" data-tab="rew" aria-label="Rewards"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="5.5"/><path d="M8.8 13 7.5 22l4.5-2.6 4.5 2.6-1.3-9"/></svg></button><button class="hic" data-tab="set" aria-label="Settings"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div><span id="sync" hidden></span></div>
 </header>
 <main class="wrap" id="view"></main>
 <div class="tbar" id="tbar"></div>
@@ -232,12 +243,12 @@ let tab='today', calSel=todayKey(), calMonth=todayKey().slice(0,7);
 const dirtyDays=new Set();
 
 const CATS={
-  study:{label:'📚 Study',rate:12/60},
-  islamic:{label:'🕌 Islamic / Quran / dhikr',rate:6/60},
-  useful:{label:'💪 Other useful work',rate:8/60},
-  rest:{label:'🎮 Rest / recreation',rate:0},
-  waste:{label:'⏳ Wasted time',rate:-10/60},
-  sin:{label:'⚠️ A sin',rate:0}
+  study:{i:'book',label:'Study',rate:12/60},
+  islamic:{i:'mosque',label:'Islamic / Quran / dhikr',rate:6/60},
+  useful:{i:'bolt',label:'Other useful work',rate:8/60},
+  rest:{i:'gamepad',label:'Rest / recreation',rate:0},
+  waste:{i:'hourglass',label:'Wasted time',rate:-10/60},
+  sin:{i:'alert',label:'A sin',rate:0}
 };
 const OUTKIND={useful:'Family / errand / necessary',islamic:'Masjid / halaqa / Islamic',rest:'Hangout / fun',study:'Study group / class'};
 const PRAYERS=[['fajr','Fajr'],['sunrise','Sunrise'],['dhuhr','Dhuhr'],['asr','Asr'],['maghrib','Maghrib'],['isha','Isha']];
@@ -464,18 +475,18 @@ function tickBar(){
   const el=$('#tbar');if(!cfg||!el)return;
   const F=cfg.focus,R=cfg.freeT,mode=R?'free':F?'focus':'';
   if(mode!==barMode){barMode=mode;el.className='tbar'+(mode?' on':'');
-    el.innerHTML=mode?`<div class="tRow"><div class="tName" id="bN"></div><div class="tClock num" id="bC"></div>${mode==='focus'?'<button class="tb" data-act="fpause" id="bP">Pause</button><button class="tb alt" data-act="fdone">Done</button><button class="tb alt" data-act="fstop" aria-label="Stop">✕</button>':'<button class="tb" data-act="freestop">Stop</button>'}</div><div class="tTrack"><i id="bF"></i></div><div class="tSub num" id="bS"></div>`:''}
+    el.innerHTML=mode?`<div class="tRow"><div class="tName" id="bN"></div><div class="tClock num" id="bC"></div>${mode==='focus'?'<button class="tb" data-act="fpause" id="bP">Pause</button><button class="tb alt" data-act="fdone">Done</button><button class="tb alt" data-act="fstop" aria-label="Stop">'+ic('x')+'</button>':'<button class="tb" data-act="freestop">Stop</button>'}</div><div class="tTrack"><i id="bF"></i></div><div class="tSub num" id="bS"></div>`:''}
   if(!mode)return;
   if(mode==='free'){
     const total=free(todayKey()).left,el2=(Date.now()-R.start)/60000,left=total-el2,over=left<0;
-    el.classList.toggle('over',over);$('#bN').textContent='🎮 Free time';$('#bC').textContent=fmtClock(left*60);
+    el.classList.toggle('over',over);$('#bN').textContent='Free time';$('#bC').textContent=fmtClock(left*60);
     $('#bF').style.width=Math.min(100,total>0?el2/total*100:100)+'%';
     $('#bS').textContent=over?`Over by ${fmtH(-left)} · every 15 min over costs 5 XP`:`${fmtH(el2)} used of ${fmtH(total)}`;
     if(over&&!R.warned){R.warned=true;saveCfg();notify('Free time is up. Stop now: every 15 min over costs 5 XP.');nudge('waste')}
   }else{
     const it=itemOf(F);if(!it){cfg.focus=null;saveCfg();return}
     const spent=spentOn(F.id),est=(it.min||0)*60,left=est-spent,over=est&&left<0;
-    el.classList.toggle('over',!!over);$('#bN').textContent=(F.paused?'⏸ ':'⏱ ')+it.name;
+    el.classList.toggle('over',!!over);$('#bN').textContent=(F.paused?'Paused · ':'')+it.name;
     $('#bC').textContent=est?fmtClock(left):fmtClock(-spent).replace('+','');
     $('#bF').style.width=(est?Math.min(100,spent/est*100):0)+'%';$('#bP').textContent=F.paused?'Resume':'Pause';
     $('#bS').textContent=est?`${fmtH(spent/60)} spent of ${fmtH(it.min)} estimated${over?' · over estimate':''}`:`${fmtH(spent/60)} spent · no estimate set`;
@@ -678,6 +689,10 @@ async function schedNow(){
   }catch(err){console.warn('schedule failed',err)}
 }
 /* ---------- UI helpers ---------- */
+const IC={"moon": "<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/>", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41\"/>", "mosque": "<path d=\"M3 21h18\"/><path d=\"M6 21v-7a6 6 0 0 1 12 0v7\"/><path d=\"M12 5V2.5\"/><path d=\"M10.5 21v-3.5a1.5 1.5 0 0 1 3 0V21\"/><path d=\"M3 21v-9M21 21v-9\"/>", "book": "<path d=\"M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z\"/><path d=\"M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z\"/>", "plus": "<path d=\"M5 12h14M12 5v14\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "chart": "<path d=\"M3 3v18h18\"/><path d=\"M8 17v-4M13 17V8M18 17v-7\"/>", "calendar": "<rect x=\"3\" y=\"4.5\" width=\"18\" height=\"17\" rx=\"2.5\"/><path d=\"M8 2.5v4M16 2.5v4M3 10h18\"/>", "award": "<circle cx=\"12\" cy=\"8.5\" r=\"5.5\"/><path d=\"M8.8 13 7.5 22l4.5-2.6 4.5 2.6-1.3-9\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "checkSq": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"/><path d=\"m8 12 3 3 5-6\"/>", "x": "<path d=\"M18 6 6 18M6 6l12 12\"/>", "play": "<path d=\"M7 4.5v15l12-7.5z\" fill=\"currentColor\"/>", "pause": "<path d=\"M8 5v14M16 5v14\" stroke-width=\"3\"/>", "pencil": "<path d=\"M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z\"/>", "bolt": "<path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/>", "hourglass": "<path d=\"M5 22h14M5 2h14\"/><path d=\"M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2\"/>", "gamepad": "<rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"4\"/><path d=\"M6 12h4M8 10v4M15 11h.01M18 13h.01\"/>", "logout": "<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/><path d=\"m16 17 5-5-5-5M21 12H9\"/>", "home": "<path d=\"M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/>", "bed": "<path d=\"M2 5v15M2 9h16a4 4 0 0 1 4 4v7M2 16h20\"/><circle cx=\"7\" cy=\"12.5\" r=\"1.6\"/>", "compass": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m15.5 8.5-2 5-5 2 2-5z\"/>", "plane": "<path d=\"M22 2 11 13\"/><path d=\"M22 2 15 22l-4-9-9-4z\"/>", "alert": "<path d=\"M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z\"/><path d=\"M12 9v4M12 17h.01\"/>", "undo": "<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h11a5 5 0 0 1 0 10h-3\"/>", "download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5M12 15V3\"/>", "flame": "<path d=\"M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4.1 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5z\"/>", "flower": "<circle cx=\"12\" cy=\"12\" r=\"2.6\"/><path d=\"M12 9.4a3.4 3.4 0 1 1 3.4-3.4M14.6 12a3.4 3.4 0 1 1 3.4 3.4M12 14.6a3.4 3.4 0 1 1-3.4 3.4M9.4 12A3.4 3.4 0 1 1 6 8.6\"/>", "refresh": "<path d=\"M3 12a9 9 0 0 1 15.5-6.2L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-15.5 6.2L3 16\"/><path d=\"M8 16H3v5\"/>", "sunrise": "<path d=\"M12 2v6M4.9 10.9l1.4 1.4M2 18h2M20 18h2M19.1 10.9l-1.4 1.4M22 22H2M8 6l4-4 4 4M16 18a4 4 0 0 0-8 0\"/>", "sparkle": "<path d=\"M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z\"/>", "lock": "<rect x=\"4\" y=\"11\" width=\"16\" height=\"10\" rx=\"2.5\"/><path d=\"M8 11V7a4 4 0 0 1 8 0v4\"/>", "pin": "<path d=\"M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/>", "trash": "<path d=\"M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>", "zzz": "<path d=\"M4 6h6l-6 7h6M14 12h5l-5 6h5\"/>"};
+const ic=n=>IC[n]?`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`:'';
+const SECI={'🕌':'mosque','📚':'book','☀️':'sun','☀':'sun'};
+const secIcon=s=>s?(SECI[s.icon]?ic(SECI[s.icon]):esc(s.icon||'')):'';
 const NUDGE={
   good:[["May Allah love you for this, {n}. Keep going.",""],["The most beloved deeds to Allah are the most consistent ones, even if small.","Sahih al-Bukhari 6464 · Sahih Muslim 783"],["Do not think little of any good deed.","Sahih Muslim 2626"],["So remember Me; I will remember you.","Quran 2:152"],["Whoever does an atom's weight of good will see it.","Quran 99:7"],["Unquestionably, by the remembrance of Allah hearts are assured.","Quran 13:28"],["Whoever fears Allah, He will make for him a way out, and provide for him from where he does not expect.","Quran 65:2–3"],["If you are grateful, I will surely increase you.","Quran 14:7"],["If only the people had believed and feared Allah, We would have opened upon them blessings from the heaven and the earth.","Quran 7:96"],["Every good deed opens a door of rizq Allah has written for you, {n}. Keep knocking.",""]],
   late:[["Alhamdulillah, you prayed it. Next time, in its time: the most beloved deed to Allah is prayer at its proper time.","Sahih al-Bukhari 527"]],
@@ -712,8 +727,8 @@ function render(){
   if(tab==='dl')tab='today';
   const nw=new Date();$('#hdate').textContent=nw.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' · '+hhmm(nw);
   document.querySelectorAll('.hic').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
-  const NI=[['deen','🕌','Deen'],['today','📚','Dunya'],['+','',''],['log','⏱','Log'],['week','📊','Review']];
-  $('#bnav').innerHTML=NI.map(([k,i,l])=>k==='+'?`<button class="bplus" data-act="sheet" aria-label="Quick actions">＋</button>`:`<button class="bitem ${tab===k?'on':''}" data-tab="${k}"><span>${i}</span>${l}</button>`).join('');
+  const NI=[['deen','mosque','Deen'],['today','book','Dunya'],['+','',''],['log','clock','Log'],['week','chart','Review']];
+  $('#bnav').innerHTML=NI.map(([k,i,l])=>k==='+'?`<button class="bplus" data-act="sheet" aria-label="Quick actions">${ic('plus')}</button>`:`<button class="bitem ${tab===k?'on':''}" data-tab="${k}"><span>${ic(i)}</span>${l}</button>`).join('');
   if(0)$('#fab').innerHTML=`<button class="b2" data-act="log">⏱ Log</button><button class="b3" data-act="${activeOut()?'back':'out'}">${activeOut()?"🏠 Back":'🚪 Out'}</button><button class="b3" data-act="${cfg.sleep.on?'wake':'sleep'}">${cfg.sleep.on?'☀️ Awake':'😴 Sleep'}</button><button class="b1" data-act="addtask">＋</button>`;
   $('#sync').textContent='';
   $('#view').innerHTML=({today:vToday,deen:vDeen,dl:vToday,cal:vCal,log:vLog,week:vWeek,rew:vRew,set:vSet}[tab])();
@@ -724,26 +739,26 @@ function taskRow(t,k,editable,showTag){
   const when=tt?(t.anchor?`${tt} (${PNAME[t.anchor]}${t.off?(t.off>0?' +':' ')+t.off+'m':''})`:tt):'';
   const run=cfg.focus?.id===t.id;
   return `<div class="task ${on?'done':''} ${run?'running':''}">
-    <button class="chk ${on?'on':''}" ${editable?`data-act="toggle" data-id="${t.id}"`:'disabled'}>${on?'✓':''}</button>
-    <div class="nm"><span>${esc(t.name)}</span>${showTag?(s=>s?` <span class="stag">${esc(s.icon)} ${esc(s.name)}</span>`:'')(cfg.sections.find(x=>x.id===t.sec)):''}${t.urgent&&!w?` <span class="urg">⚡ urgent · by ${esc(when)}</span>`:when?` <span class="muted">· ${esc(when)}</span>`:''}${pen?' <span class="urg">missed −'+d.pen[t.id]+'</span>':''}</div>
+    <button class="chk ${on?'on':''}" ${editable?`data-act="toggle" data-id="${t.id}"`:'disabled'}>${on?ic('check'):''}</button>
+    <div class="nm"><span>${esc(t.name)}</span>${showTag?(s=>s?` <span class="stag">${secIcon(s)} ${esc(s.name)}</span>`:'')(cfg.sections.find(x=>x.id===t.sec)):''}${t.urgent&&!w?` <span class="urg">${ic('bolt')} urgent · by ${esc(when)}</span>`:when?` <span class="muted">· ${esc(when)}</span>`:''}${pen?' <span class="urg">missed −'+d.pen[t.id]+'</span>':''}</div>
     ${t.min?`<span class="est num">${fmtH(t.min)}</span>`:''}<span class="xp">${t.xp} XP</span>
-    ${editable&&!on?`<button class="ic" data-act="focus" data-kind="task" data-id="${t.id}" aria-label="Start timer">${run&&!cfg.focus.paused?'❚❚':'▶'}</button>`:''}
-    ${editable?`<button class="ed" data-act="edit" data-id="${t.id}">✎</button>`:''}</div>`;
+    ${editable&&!on?`<button class="ic" data-act="focus" data-kind="task" data-id="${t.id}" aria-label="Start timer">${run&&!cfg.focus.paused?ic('pause'):ic('play')}</button>`:''}
+    ${editable?`<button class="ed" data-act="edit" data-id="${t.id}">${ic('pencil')}</button>`:''}</div>`;
 }
 function sectionsHTML(k,editable){
   let h='';const ts=applicable(k),only=ts.filter(t=>t.date===k),dn=l=>l.filter(t=>days[k]?.done[t.id]!=null).length;
   const pl=pulledOn(k);
-  if(pl.length)h+=`<div class="card sec"><h3>⏳ From deadlines <small>${pl.filter(x=>x.done).length}/${pl.length}</small></h3>${pl.map(x=>dlRow(x,'today')).join('')}</div>`;
-  if(only.length)h+=`<div class="card sec"><h3>📌 Only this day <small>${dn(only)}/${only.length}</small></h3>${only.map(t=>taskRow(t,k,editable)).join('')}</div>`;
+  if(pl.length)h+=`<div class="card sec"><h3>${ic('hourglass')} From deadlines <small>${pl.filter(x=>x.done).length}/${pl.length}</small></h3>${pl.map(x=>dlRow(x,'today')).join('')}</div>`;
+  if(only.length)h+=`<div class="card sec"><h3>${ic('pin')} Only this day <small>${dn(only)}/${only.length}</small></h3>${only.map(t=>taskRow(t,k,editable)).join('')}</div>`;
   for(const s of cfg.sections){
     const list=ts.filter(t=>!t.date&&t.sec===s.id);if(!list.length)continue;
-    h+=`<div class="card sec"><h3>${esc(s.icon)} ${esc(s.name)} <small>${dn(list)}/${list.length}</small></h3>${s.worship?'<div class="niyyah">For Allah, not for the score. Points here stay small on purpose.</div>':''}${list.map(t=>taskRow(t,k,editable)).join('')}</div>`;
+    h+=`<div class="card sec"><h3>${secIcon(s)} ${esc(s.name)} <small>${dn(list)}/${list.length}</small></h3>${s.worship?'<div class="niyyah">For Allah, not for the score. Points here stay small on purpose.</div>':''}${list.map(t=>taskRow(t,k,editable)).join('')}</div>`;
   }
   return h||`<div class="card muted">No tasks for this day.</div>`;
 }
 function revHTML(k){
   const due=revsDue(k);
-  return `<div class="card sec"><h3>🔁 Revision due <small>${due.length}</small></h3>
+  return `<div class="card sec"><h3>${ic('refresh')} Revision due <small>${due.length}</small></h3>
   ${due.length?due.map(({r,n,due:dd})=>`<div class="task"><button class="chk" data-act="rev" data-id="${r.id}"></button><div class="nm"><span>${esc(r.topic)}</span> <span class="muted">· review ${n+1} of 3${dd<k?` · <span class="neg">overdue since ${dd}</span>`:''}</span></div><span class="xp">${REV_XP} XP</span></div>`).join(''):'<p class="muted" style="margin:4px 0">Nothing due. Topics you study get reviews after 1, 3 and 7 days.</p>'}
   <button class="btn" data-act="addrev" style="margin-top:6px">＋ Topic I studied today</button></div>`;
 }
@@ -757,7 +772,7 @@ function ptHTML(k){
   const cur=isT?rows.findIndex(([,s,e],i)=>i===4?(nm>=toMin(s)||nm<toMin(p.fajr)):nm>=toMin(s)&&nm<toMin(e)):-1;
   return `<div class="card"><b>Prayer times</b>
   ${rows.map(([l,s,e,note],i)=>`<div class="row" style="padding:6px 8px;border-radius:10px;margin-top:4px;${i===cur?'background:var(--teal);color:var(--on)':''}"><span><b>${l}</b> <span style="font-size:12px;${i===cur?'':'color:var(--mute)'}">${note}</span></span><span style="white-space:nowrap"><b>${s}</b> – ${e}</span></div>`).join('')}
-  <div class="pills" style="margin-top:8px"><span class="pill">🌅 Sunrise ${p.sunrise}</span><span class="pill">🌗 Midnight ${n.mid}</span><span class="pill g">🌙 Last third of the night ${n.third}</span></div></div>`;
+  <div class="pills" style="margin-top:8px"><span class="pill">${ic('sunrise')} Sunrise ${p.sunrise}</span><span class="pill">${ic('moon')} Midnight ${n.mid}</span><span class="pill g">${ic('sparkle')} Last third of the night ${n.third}</span></div></div>`;
 }
 function istBanner(){
   const d=days[deenKey()];if(!d||d.ist.need<=d.ist.done)return '';
@@ -769,19 +784,19 @@ function outBanner(){
   const bk=new Date(o.back);
   return `<div class="card ${late?'warn':'info'}"><h3>${late?'Past your return time':'You are out'}</h3>
   <div><b>${esc(o.where)}</b>${o.who?' with '+esc(o.who):''} · ${esc(OUTKIND[o.kind])}<br><span class="muted">Left ${hhmm(new Date(o.start))}, said back by ${hhmm(bk)}${o.why?' · '+esc(o.why):''}</span></div>
-  <button class="btn p" data-act="back" style="margin-top:8px">🏠 I'm back</button></div>`;
+  <button class="btn p" data-act="back" style="margin-top:8px">${ic('home')} I'm back</button></div>`;
 }
 function updBanner(){
-  return updateAvail?`<div class="card info"><h3>Update available</h3><div class="muted">Build ${updateAvail} is ready (you have build ${APP_BUILD}). Download it, then tap Install. Your data is kept.</div><a class="btn p" style="display:inline-block;margin-top:8px;text-decoration:none" href="${APK_URL}" target="_blank">⬇ Download update</a></div>`:'';
+  return updateAvail?`<div class="card info"><h3>Update available</h3><div class="muted">Build ${updateAvail} is ready (you have build ${APP_BUILD}). Download it, then tap Install. Your data is kept.</div><a class="btn p" style="display:inline-block;margin-top:8px;text-decoration:none" href="${APK_URL}" target="_blank">${ic('download')} Download update</a></div>`:'';
 }
 function sleepBanner(){
   if(!cfg.sleep.on)return '';const s=new Date(cfg.sleep.start),h=((Date.now()-cfg.sleep.start)/3600e3).toFixed(1);
-  return `<div class="card info"><h3>😴 Sleeping since ${hhmm(s)}</h3><div class="muted">${h} h so far. Reminders and check-ins are paused${cfg.settings.fajrWake?' (Fajr alert still on)':''}.</div><button class="btn p" data-act="wake" style="margin-top:8px">☀️ I'm awake</button></div>`;
+  return `<div class="card info"><h3>${ic('bed')} Sleeping since ${hhmm(s)}</h3><div class="muted">${h} h so far. Reminders and check-ins are paused${cfg.settings.fajrWake?' (Fajr alert still on)':''}.</div><button class="btn p" data-act="wake" style="margin-top:8px">${ic('sun')} I'm awake</button></div>`;
 }
 function tripBanner(){
   const t=cfg.trip;let h='';
   if(t){const on=t.start<=todayKey();
-    h+=`<div class="card info"><h3>✈️ ${on?'On trip':'Trip planned'}: ${esc(t.name)}</h3><div class="muted">${t.start} → ${t.end}. ${on?'Only worship reminders are on. Any task you finish counts normally. A day with nothing done is excused and adds '+cfg.settings.makeupMin+' min of catch-up work for after the trip.':'Starts automatically.'}</div>
+    h+=`<div class="card info"><h3>${ic('plane')} ${on?'On trip':'Trip planned'}: ${esc(t.name)}</h3><div class="muted">${t.start} → ${t.end}. ${on?'Only worship reminders are on. Any task you finish counts normally. A day with nothing done is excused and adds '+cfg.settings.makeupMin+' min of catch-up work for after the trip.':'Starts automatically.'}</div>
     <button class="btn" data-act="${on?'endtrip':'canceltrip'}" style="margin-top:8px">${on?'I am back — end the trip today':'Cancel trip'}</button></div>`}
   const m=cfg.makeup;
   if(m.debt>0&&!tripNow()){const done=Math.max(0,m.total-m.debt);
@@ -791,16 +806,16 @@ function tripBanner(){
 function dlRow(x,where){
   const r=dlRisk(x),cd=countdown(x.due),run=cfg.focus?.id===x.id,sec=cfg.sections.find(s=>s.id===x.sec);
   return `<div class="task ${x.done?'done':''} ${r?r.lvl:''} ${run?'running':''}">
-    <button class="chk ${x.done?'on':''}" data-act="dltoggle" data-id="${x.id}">${x.done?'✓':''}</button>
+    <button class="chk ${x.done?'on':''}" data-act="dltoggle" data-id="${x.id}">${x.done?ic('check'):''}</button>
     <div class="nm"><span>${esc(x.name)}</span>
-      <div class="meta">${x.min?`<span class="est num">${fmtH(x.min)}${x.spent>=60?' · '+fmtH(x.spent/60)+' done':''}</span>`:''}${sec?`<span class="badge2 tag">${esc(sec.icon)} ${esc(sec.name)}</span>`:''}${!x.done?`<span class="badge2 ${cd.cls} num">${cd.txt}</span>`:''}<span class="muted num">${esc(fmtDue(x.due))}</span></div>
-      ${r?`<div class="warnTxt">⚠ ${esc(r.msg)}</div>`:''}
+      <div class="meta">${x.min?`<span class="est num">${fmtH(x.min)}${x.spent>=60?' · '+fmtH(x.spent/60)+' done':''}</span>`:''}${sec?`<span class="badge2 tag">${secIcon(sec)} ${esc(sec.name)}</span>`:''}${!x.done?`<span class="badge2 ${cd.cls} num">${cd.txt}</span>`:''}<span class="muted num">${esc(fmtDue(x.due))}</span></div>
+      ${r?`<div class="warnTxt">${ic('alert')} ${esc(r.msg)}</div>`:''}
       <div class="meta" style="margin-top:6px"><span class="xp">${x.xp} XP</span>
-    ${!x.done?`<button class="ic" data-act="focus" data-kind="dl" data-id="${x.id}" aria-label="Start timer">${run&&!cfg.focus.paused?'❚❚ Pause':'▶ Timer'}</button>`:''}
+    ${!x.done?`<button class="ic" data-act="focus" data-kind="dl" data-id="${x.id}" aria-label="Start timer">${run&&!cfg.focus.paused?ic('pause')+' Pause':ic('play')+' Timer'}</button>`:''}
     ${!x.done&&where==='dl'&&x.pulled!==todayKey()?`<button class="move" data-act="pull" data-id="${x.id}">Move to Today</button>`:''}
     ${!x.done&&where==='dl'&&x.pulled===todayKey()?`<span class="muted">in today’s plan</span>`:''}
-    ${!x.done&&where==='today'?`<button class="ic" data-act="unpull" data-id="${x.id}">↩ Back to deadlines</button>`:''}
-    <button class="ed" data-act="dledit" data-id="${x.id}" aria-label="Edit">✎</button></div></div></div>`;
+    ${!x.done&&where==='today'?`<button class="ic" data-act="unpull" data-id="${x.id}">${ic('undo')} Back to deadlines</button>`:''}
+    <button class="ed" data-act="dledit" data-id="${x.id}" aria-label="Edit">${ic('pencil')}</button></div></div></div>`;
 }
 function capHTML(){
   const c=capacity(),total=Math.max(c.doneMin+c.avail,c.doneMin+c.com,1),f=free(todayKey()),ft=cfg.freeT;
@@ -811,8 +826,8 @@ function capHTML(){
     <div><b class="num">${fmtH(c.doneMin)}</b><div class="lbl">done</div></div></div>
     <div class="track ${c.over?'over':''}"><div class="seg done" style="width:${c.doneMin/total*100}%"></div><div class="seg com" style="width:${Math.min(c.com,total-c.doneMin)/total*100}%"></div></div>
     ${c.over?`<div class="alert over">Overbooked by ${fmtH(c.com-c.avail)}. Move a task to another day or cut its estimate.</div>`:c.avail>0&&c.unplanned<c.avail*0.15?`<div class="alert warn2">Almost full: only ${fmtH(c.unplanned)} unplanned.</div>`:''}
-    ${c.noEst?`<div class="muted" style="font-size:12px;margin-top:8px">${c.noEst} open task${c.noEst>1?'s have':' has'} no time estimate and ${c.noEst>1?'are':'is'} not counted. Tap ✎ to add one.</div>`:''}
-    <div class="freeRow"><div><b class="num">🎮 ${ft?Math.round(freeLeftLive()):f.left} min</b> <span class="muted">free time left today</span></div>
+    ${c.noEst?`<div class="muted" style="font-size:12px;margin-top:8px">${c.noEst} open task${c.noEst>1?'s have':' has'} no time estimate and ${c.noEst>1?'are':'is'} not counted. Tap the pencil to add one.</div>`:''}
+    <div class="freeRow"><div><b class="num">${ic('gamepad')} ${ft?Math.round(freeLeftLive()):f.left} min</b> <span class="muted">free time left today</span></div>
     <button class="btn ${ft?'d':'b'}" data-act="${ft?'freestop':'freestart'}">${ft?'■ Stop free time':'▶ Start free time'}</button></div></div>`;
 }
 let qa={type:'today',min:30,sec:''};
@@ -822,17 +837,17 @@ function qaHTML(){
   <div class="addOpts"><span id="qaMins">${[15,30,60,120].map(m=>`<button type="button" class="pill2 ${qa.min===m?'on':''}" data-qmin="${m}">${fmtH(m)}</button>`).join(' ')}</span><input id="qaM" class="mini num" type="number" min="5" step="5" placeholder="min" aria-label="Custom minutes">
   <div class="seg2" id="qaType"><button type="button" class="${qa.type==='today'?'on':''}" data-qtype="today">Today</button><button type="button" class="${qa.type==='deadline'?'on':''}" data-qtype="deadline">Deadline</button></div>
   <input id="qaD" class="mini" type="datetime-local" aria-label="Deadline" style="${qa.type==='deadline'?'':'display:none'}">
-  <select id="qaS" class="mini" aria-label="Section" style="${cfg.sections.length>1?'':'display:none'}">${cfg.sections.map(s=>`<option value="${s.id}" ${sec===s.id?'selected':''}>${esc(s.icon)} ${esc(s.name)}</option>`).join('')}</select></div></form>`;
+  <select id="qaS" class="mini" aria-label="Section" style="${cfg.sections.length>1?'':'display:none'}">${cfg.sections.map(s=>`<option value="${s.id}" ${sec===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div></form>`;
 }
 function dlSummary(){
   const open=(cfg.dls||[]).filter(x=>!x.done).sort((a,b)=>a.due<b.due?-1:1);if(!open.length)return '';
   const n=open[0],risk=open.filter(dlRisk).length,cd=countdown(n.due);
-  return `<div class="card" style="cursor:pointer" data-tab="dl"><div class="row"><div><b>⏳ Next deadline:</b> ${esc(n.name)}<div class="meta"><span class="badge2 ${cd.cls} num">${cd.txt}</span>${risk?`<span class="badge2 b-soon">${risk} at risk</span>`:''}<span class="muted">${open.length} open</span></div></div><span class="muted">›</span></div></div>`;
+  return `<div class="card" style="cursor:pointer" data-tab="dl"><div class="row"><div><b>${ic('hourglass')} Next deadline:</b> ${esc(n.name)}<div class="meta"><span class="badge2 ${cd.cls} num">${cd.txt}</span>${risk?`<span class="badge2 b-soon">${risk} at risk</span>`:''}<span class="muted">${open.length} open</span></div></div><span class="muted">›</span></div></div>`;
 }
 function vDl(){
   qa.type='deadline';
   const L=[...(cfg.dls||[])].sort((a,b)=>(a.done-b.done)||(a.due<b.due?-1:1)),open=L.filter(x=>!x.done),risk=open.filter(dlRisk).length;
-  return `${qaHTML()}<div class="card sec"><h3>⏳ Deadlines &amp; countdown radar <small>${open.length} open${risk?` · ${risk} at risk`:''}</small></h3>
+  return `${qaHTML()}<div class="card sec"><h3>${ic('hourglass')} Deadlines &amp; countdown radar <small>${open.length} open${risk?` · ${risk} at risk`:''}</small></h3>
   <p class="muted" style="font-size:12px;margin:0 0 6px">Pink = can't fit before the deadline at your current pace. Finishing gives the XP shown; missing the deadline costs 1.5× it.</p>
   ${L.length?L.map(x=>dlRow(x,'dl')).join(''):'<p class="muted">No deadlines yet. Switch quick-add to “Deadline” to add one.</p>'}</div>
   <div class="card"><label>Daily hours you can work on future days (used for at-risk warnings)</label><input type="number" min="1" max="16" step="0.5" data-set="dailyHours" value="${cfg.settings.dailyHours}"></div>`;
@@ -845,17 +860,17 @@ function salahWin(k,n){const p=prayers(k),nx=prayers(addDays(k,1));const W={fajr
 function salahHTML(){
   const k=salahDay(),d=days[k]||newDay(k),ex=periodOn(k),now=Date.now();
   const done=SAL.filter(([n])=>d.salah?.[n]==='ontime'||d.salah?.[n]==='late').length;
-  return `<div class="card"><div class="h3row"><h3>Salah${k!==todayKey()?' · last night':''}</h3><small class="num">${ex?'🌸 excused':done+'/5 prayed'}</small></div>
+  return `<div class="card"><div class="h3row"><h3>Salah${k!==todayKey()?' · last night':''}</h3><small class="num">${ex?ic('flower')+' excused':done+'/5 prayed'}</small></div>
   <div class="salah">${SAL.map(([n,l])=>{const w=salahWin(k,n),st=ex?'excused':(d.salah?.[n]||''),isNow=now>=w.st&&now<w.en;
-    const icon={ontime:'✓',late:'⏱',missed:'✕',excused:'🌸'}[st]||(now<w.st?'·':'○');
+    const icon={ontime:ic('check'),late:ic('clock'),missed:ic('x'),excused:ic('flower')}[st]||(now<w.st?'·':'○');
     return `<button class="sbtn ${st} ${isNow&&!st?'now':''}" data-act="salah" data-p="${n}" ${ex?'disabled':''}><b>${l}</b>${w.s}<span class="st">${icon}</span></button>`}).join('')}</div>
-  <p class="muted" style="font-size:12px;margin:8px 0 0">${ex?'You are excused from salah during your period. Dhikr and du‘a still count.':'Tap when you pray: ✓ in its time (+4) · ⏱ late / qada (+2). Tap again to change: ✕ missed.'}</p></div>`;
+  <p class="muted" style="font-size:12px;margin:8px 0 0">${ex?'You are excused from salah during your period. Dhikr and du‘a still count.':'Tap a prayer once you pray it: in its time +4, late / qada +2. Tap again to change, down to missed.'}</p></div>`;
 }
 function periodHTML(){
   const P=cfg.period,k=todayKey(),pr=periodPredict();
   if(P.on){const n=Math.round((new Date(k)-new Date(P.start))/864e5)+1;
-    return `<div class="card" style="background:color-mix(in srgb,var(--tagP) 60%,var(--card))"><div class="row"><div><b>🌸 Period · day ${n}</b><div class="muted" style="font-size:12px">Since ${esc(P.start)}. Salah is excused; streaks and Deen % aren't affected.${n>10?' Past 10 days: check your madhhab’s ruling (Hanafi max is 10, Shafi‘i 15).':''}</div></div><button class="btn" data-act="periodend">It ended</button></div></div>`}
-  return `<div class="card"><div class="row"><div><b>🌸 Period tracker</b><div class="muted" style="font-size:12px">${pr?`Next expected around ${esc(pr.next)} (cycle ≈ ${pr.avg} days, ≈ ${pr.len} days long).`:'Log when it starts so salah is excused automatically.'} Saved only on this phone.</div></div><button class="btn" data-act="periodstart">It started</button></div></div>`;
+    return `<div class="card" style="background:color-mix(in srgb,var(--tagP) 60%,var(--card))"><div class="row"><div><b>${ic('flower')} Period · day ${n}</b><div class="muted" style="font-size:12px">Since ${esc(P.start)}. Salah is excused; streaks and Deen % aren't affected.${n>10?' Past 10 days: check your madhhab’s ruling (Hanafi max is 10, Shafi‘i 15).':''}</div></div><button class="btn" data-act="periodend">It ended</button></div></div>`}
+  return `<div class="card"><div class="row"><div><b>${ic('flower')} Period tracker</b><div class="muted" style="font-size:12px">${pr?`Next expected around ${esc(pr.next)} (cycle ≈ ${pr.avg} days, ≈ ${pr.len} days long).`:'Log when it starts so salah is excused automatically.'} Saved only on this phone.</div></div><button class="btn" data-act="periodstart">It started</button></div></div>`;
 }
 function heroHTML(k,label,p,tr='dunya'){
   const x=TRACK[tr].total(),l=tLevel(tr,x),a=tStart(tr,l),b=tStart(tr,l+1),C=2*Math.PI*22,dx=dayParts(k)[tr];
@@ -863,7 +878,7 @@ function heroHTML(k,label,p,tr='dunya'){
     <div class="ring"><svg width="56" height="56" viewBox="0 0 56 56"><circle cx="28" cy="28" r="22" fill="none" stroke="#ffffff99" stroke-width="7"/><circle cx="28" cy="28" r="22" fill="none" stroke="var(--lavT)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p/100)}" transform="rotate(-90 28 28)"/></svg><b class="num">${p}%</b></div>
     <div style="flex:1;min-width:0"><div class="row"><b>${label}</b><span class="muted num" style="font-size:12px">${tr==='deen'?'Deen':'Dunya'} Lv ${l} · ${x} XP</span></div>
     <div class="bar"><i style="width:${Math.min(100,(x-a)/(b-a)*100)}%"></i></div>
-    <div class="pills" style="margin-top:2px"><span class="chip">🔥 ${streak()} day streak</span><span class="chip num">today ${dx>=0?'+':''}${dx} XP</span><span class="chip">${tTitle(tr,l)}</span></div></div></div>
+    <div class="pills" style="margin-top:2px"><span class="chip">${ic('flame')} ${streak()} day streak</span><span class="chip num">today ${dx>=0?'+':''}${dx} XP</span><span class="chip">${tTitle(tr,l)}</span></div></div></div>
     <div class="praise" style="font-size:14px;margin-top:10px">${praise(p)}</div></div>`;
 }
 function itemsDone(k,list){return list.filter(t=>days[k]?.done?.[t.id]!=null).length}
@@ -874,11 +889,11 @@ function listHTML(k,editable,worship){
   const ts=applicable(k).filter(t=>isWorship(t)===worship),pl=worship?[]:pulledOn(k),rv=worship||k!==todayKey()?[]:revsDue(k);
   const secs=cfg.sections.filter(s=>!!s.worship===worship),showTag=!cfg.settings.groupSec&&secs.length>1;
   const total=ts.length+pl.length+rv.length,done=itemsDone(k,ts)+pl.filter(x=>x.done).length;
-  const rvRows=rv.map(({r,n,due:dd})=>`<div class="task"><button class="chk" data-act="rev" data-id="${r.id}"></button><div class="nm"><span>🔁 ${esc(r.topic)}</span> <span class="muted" style="font-size:12px">· revision ${n+1}/3${dd<k?' · <span class="neg">overdue</span>':''}</span></div><span class="xp">${REV_XP} XP</span></div>`).join('');
+  const rvRows=rv.map(({r,n,due:dd})=>`<div class="task"><button class="chk" data-act="rev" data-id="${r.id}"></button><div class="nm"><span>${ic('refresh')} ${esc(r.topic)}</span> <span class="muted" style="font-size:12px">· revision ${n+1}/3${dd<k?' · <span class="neg">overdue</span>':''}</span></div><span class="xp">${REV_XP} XP</span></div>`).join('');
   let body='';
   if(cfg.settings.groupSec&&secs.length>1){
     for(const s of secs){const L=sortTasks(k,ts.filter(t=>t.sec===s.id));if(!L.length)continue;
-      body+=`<div class="muted" style="font-size:12px;font-weight:700;margin:10px 8px 2px">${esc(s.icon)} ${esc(s.name)} · ${itemsDone(k,L)}/${L.length}</div>${L.map(t=>taskRow(t,k,editable,false)).join('')}`}
+      body+=`<div class="muted" style="font-size:12px;font-weight:700;margin:10px 8px 2px">${secIcon(s)} ${esc(s.name)} · ${itemsDone(k,L)}/${L.length}</div>${L.map(t=>taskRow(t,k,editable,false)).join('')}`}
   }else body=sortTasks(k,ts).map(t=>taskRow(t,k,editable,showTag)).join('');
   body=pl.map(x=>dlRow(x,'today')).join('')+rvRows+body;
   const title=worship?'Deen tasks':'Tasks';
@@ -900,7 +915,7 @@ function vDeen(){
 }
 function vToday(){
   const k=todayKey();
-  return `<div class="ptitle"><h2>Dunya</h2><span>00:00 → 24:00 · ${fmtH(capacity().avail)} left today</span></div>${heroHTML(k,'Dunya today',dunyaPct(k),'dunya')}${updBanner()}${sleepBanner()}${tripBanner()}${outBanner()}${istBanner()}${capHTML()}${qaHTML()}${listHTML(k,true,false)}${dlCard()}`;
+  return `<div class="ptitle"><h2>Dunya</h2><span>00:00 → 24:00 · ${fmtH(capacity().avail)} left today</span></div>${heroHTML(k,'Dunya today',dunyaPct(k),'dunya')}${updBanner()}${sleepBanner()}${tripBanner()}${outBanner()}${istBanner()}${capHTML()}${qaHTML()}${listHTML(k,true,false)}${dlCard()}${sleepMini()}`;
 }
 function vTodayOld(){
   const k=todayKey(),p=pct(k),x=totalXP(),l=levelOf(x),a=lvlStart(l),b=lvlStart(l+1),f=free(k),C=2*Math.PI*38;
@@ -909,9 +924,9 @@ function vTodayOld(){
     <div style="flex:1"><h2>Level ${l} · ${TITLES[Math.min(l-1,TITLES.length-1)]}</h2>
     <div class="bar"><i style="width:${Math.min(100,(x-a)/(b-a)*100)}%"></i></div>
     <div class="muted" style="font-size:12px">${x} XP · ${b-x} to level ${l+1}</div>
-    <div class="pills"><span class="pill g">🔥 ${streak()}-day streak</span><span class="pill">today ${dayXP(k)>=0?'+':''}${dayXP(k)} XP</span></div></div></div>
+    <div class="pills"><span class="pill g">${ic('flame')} ${streak()}-day streak</span><span class="pill">today ${dayXP(k)>=0?'+':''}${dayXP(k)} XP</span></div></div></div>
     <p class="praise">${praise(p)}</p></div>${updBanner()}${sleepBanner()}${tripBanner()}${outBanner()}${istBanner()}${capHTML()}${qaHTML()}${dlSummary()}${ptHTML(k)}${sectionsHTML(k,true)}${revHTML(k)}
-    <div class="row"><span><button class="btn" data-act="addsec">＋ New section</button> ${cfg.trip?'':'<button class="btn" data-act="trip">✈️ Plan a trip</button>'}</span><span class="muted" style="font-size:12px">${new Date().toDateString()}</span></div>`;
+    <div class="row"><span><button class="btn" data-act="addsec">＋ New section</button> ${cfg.trip?'':'<button class="btn" data-act="trip">'+ic('plane')+' Plan a trip</button>'}</span><span class="muted" style="font-size:12px">${new Date().toDateString()}</span></div>`;
 }
 function vCal(){
   const [y,m]=calMonth.split('-').map(Number),first=new Date(y,m-1,1),n=new Date(y,m,0).getDate(),off=first.getDay();
@@ -920,7 +935,7 @@ function vCal(){
   for(let d=1;d<=n;d++){
     const k=`${y}-${pad(m)}-${pad(d)}`,p=pct(k),has=days[k]||applicable(k).some(t=>t.date===k);
     const col=tripOn(k)&&(days[k]?.excused||k>=todayKey())?'#c7b3f5':!has?'transparent':p>=80?'var(--ok)':p>=40?'var(--gold)':k<=todayKey()?'var(--red)':'var(--line)';
-    cells+=`<button class="${k===calSel?'sel':''} ${k===todayKey()?'td':''}" data-day="${k}">${d}<i class="dot" style="background:${col}"></i>${periodOn(k)?'<span style="position:absolute;top:2px;right:4px;font-size:9px">🌸</span>':''}</button>`;
+    cells+=`<button class="${k===calSel?'sel':''} ${k===todayKey()?'td':''}" data-day="${k}">${d}<i class="dot" style="background:${col}"></i>${periodOn(k)?'<span style="position:absolute;top:1px;right:3px;font-size:9px;color:var(--pinkT)">'+ic('flower')+'</span>':''}</button>`;
   }
   const k=calSel,d=days[k];
   return `<div class="card"><div class="row" style="margin-bottom:8px"><button class="btn" data-mon="-1">‹</button><b>${first.toLocaleString('en',{month:'long',year:'numeric'})}</b><button class="btn" data-mon="1">›</button></div><div class="cal">${cells}</div>
@@ -929,7 +944,7 @@ function vCal(){
   ${listHTML(k,k===todayKey(),false)}${d&&d.logs.length?`<div class="card"><b>Activity log</b>${logRows(d)}</div>`:''}${d&&d.outs?.length?`<div class="card"><b>Outings</b>${outRows(d)}</div>`:''}`;
 }
 function logRows(d){
-  return [...d.logs].sort((a,b)=>b.at-a.at).map(l=>`<div class="log"><div style="flex:1"><b>${CATS[l.cat].label}</b> · ${l.min} min<br><span class="muted">${hhmm(new Date(l.at))}${l.note?' · '+esc(l.note):''}</span></div><b class="${l.xp<0?'neg':'pos'}">${l.xp>0?'+':''}${l.xp}</b></div>`).join('');
+  return [...d.logs].sort((a,b)=>b.at-a.at).map(l=>`<div class="log"><div style="flex:1"><b>${ic(CATS[l.cat].i)} ${CATS[l.cat].label}</b> · ${l.min} min<br><span class="muted">${hhmm(new Date(l.at))}${l.note?' · '+esc(l.note):''}</span></div><b class="${l.xp<0?'neg':'pos'}">${l.xp>0?'+':''}${l.xp}</b></div>`).join('');
 }
 function outRows(d){
   return d.outs.map(o=>`<div class="log"><div style="flex:1"><b>${esc(o.where)}</b>${o.who?' · '+esc(o.who):''}<br><span class="muted">${hhmm(new Date(o.start))}–${o.ret?hhmm(new Date(o.ret)):'now'} · said back by ${hhmm(new Date(o.back))}${o.honest===false?' · <span class="neg">plans changed: '+esc(o.what||'')+'</span>':''}</span></div><b class="${(o.xp||0)<0?'neg':'pos'}">${o.xp?((o.xp>0?'+':'')+o.xp):''}</b></div>`).join('');
@@ -939,7 +954,7 @@ function vLog(){
   return `<div class="card"><div class="row"><b>Free time today</b><span class="pill ${f.left<0?'r':'t'}">${f.left} min left</span></div>
   <div class="bar"><i style="width:${Math.max(0,Math.min(100,f.used/f.allow*100))}%"></i></div>
   <div class="muted" style="font-size:12px">Allowance ${cfg.settings.baseFree} min + 1.5 min per 1% of tasks done = ${f.allow} min. Used ${f.used}. Hangout outings count as recreation.</div></div>
-  <div class="card"><div class="row"><b>Today's log</b><button class="btn p" data-act="log">⏱ Log activity</button></div>${d.logs.length?logRows(d):'<p class="muted">Nothing logged yet.</p>'}</div>
+  <div class="card"><div class="row"><b>Today's log</b><button class="btn p" data-act="log">${ic('clock')} Log activity</button></div>${d.logs.length?logRows(d):'<p class="muted">Nothing logged yet.</p>'}</div>
   ${d.outs?.length?`<div class="card"><b>Outings today</b>${outRows(d)}</div>`:''}`;
 }
 function vWeek(){
@@ -967,9 +982,10 @@ function vWeek(){
   else if(avg>=80)verdict='A strong week. Keep the same plan; don\u2019t add tasks just because it went well.';
   else verdict='Steady, not yet consistent. Aim for 70%+ every day to build the streak.';
   return `<div class="card"><b>Last 7 days</b><div class="wk">${ks.map(k=>`<div><i style="height:${Math.max(3,pct(k))}%;${pct(k)<40?'background:var(--red)':pct(k)<80?'background:var(--gold)':''}"></i>${['S','M','T','W','T','F','S'][new Date(k+'T12:00').getDay()]}<br>${pct(k)}%</div>`).join('')}</div></div>
+  ${sleepCard()}
   <div class="card"><div class="h3row"><h3>Salah this week</h3><small>${sal.ontime+sal.late} prayed</small></div><div class="stat"><div>In its time<b class="pos">${sal.ontime}</b></div><div>Late / qada<b>${sal.late}</b></div><div>Missed<b class="${sal.missed?'neg':''}">${sal.missed}</b></div><div>Not marked<b>${sal.unmarked}</b></div>${sal.excused?`<div>Excused<b>${sal.excused}</b></div>`:''}</div>
-  <div class="dual"><div>🕌 Deen XP<br><b class="num">${pd.deen}</b></div><div>📚 Dunya XP<br><b class="num">${pd.dunya}</b></div></div></div>
-  ${(()=>{const a=sinWeek(t),b=sinWeek(addDays(t,-7));return `<div class="card"><div class="h3row"><h3>🧭 Sins</h3><small>vs last week</small></div><div class="stat"><div>Times<b>${a.n} <span class="muted" style="font-size:12px">/ ${b.n}</span></b></div><div>Time<b>${fmtH(a.min)}</b></div><div>Repented<b>${a.n?a.rep+'%':'—'}</b></div><div>Clean days<b>${a.clean}</b></div></div></div>`})()}
+  <div class="dual"><div>${ic('mosque')} Deen XP<br><b class="num">${pd.deen}</b></div><div>${ic('book')} Dunya XP<br><b class="num">${pd.dunya}</b></div></div></div>
+  ${(()=>{const a=sinWeek(t),b=sinWeek(addDays(t,-7));return `<div class="card"><div class="h3row"><h3>${ic('compass')} Sins</h3><small>vs last week</small></div><div class="stat"><div>Times<b>${a.n} <span class="muted" style="font-size:12px">/ ${b.n}</span></b></div><div>Time<b>${fmtH(a.min)}</b></div><div>Repented<b>${a.n?a.rep+'%':'—'}</b></div><div>Clean days<b>${a.clean}</b></div></div></div>`})()}
   <div class="card info"><h3>Focus for next week</h3><div>${esc(verdict)}</div></div>
   <div class="card"><div class="stat">
     <div>Average<b>${avg}%</b></div><div>XP earned<b>${xp}</b></div><div>Study logged<b>${h(mins.study)}</b></div><div>Islamic logged<b>${h(mins.islamic)}</b></div>
@@ -986,11 +1002,11 @@ function badges(){
 function trackCard(tr,label){
   const x=TRACK[tr].total(),l=tLevel(tr,x);
   return `<div class="card"><div class="h3row"><h3>${label} · Level ${l}</h3><small class="num">${x} XP</small></div><div class="muted" style="font-size:13px;margin-bottom:6px">${tTitle(tr,l)}</div>
-  ${TRACK[tr].titles.map((t,i)=>`<div class="row" style="padding:3px 0;font-size:14px"><span class="${l>i+1?'pos':l===i+1?'':'muted'}">${l>i+1?'✓':l===i+1?'▶':'○'} ${i+1} · ${t}</span><span class="muted num">${tStart(tr,i+1)} XP</span></div>`).join('')}</div>`;
+  ${TRACK[tr].titles.map((t,i)=>`<div class="row" style="padding:3px 0;font-size:14px"><span class="${l>i+1?'pos':l===i+1?'':'muted'}">${l>i+1?ic('check'):l===i+1?ic('play'):'○'} ${i+1} · ${t}</span><span class="muted num">${tStart(tr,i+1)} XP</span></div>`).join('')}</div>`;
 }
 function vRew(){
-  return `${trackCard('deen','🕌 Deen')}${trackCard('dunya','📚 Dunya')}
-  <div class="card"><b>Badges</b><div>${badges().map(([n,o])=>`<span class="badge ${o?'on':''}">${o?'🏅':'🔒'} ${n}</span>`).join('')}</div></div>
+  return `${trackCard('deen',ic('mosque')+' Deen')}${trackCard('dunya',ic('book')+' Dunya')}
+  <div class="card"><b>Badges</b><div>${badges().map(([n,o])=>`<span class="badge ${o?'on':''}">${o?ic('award'):ic('lock')} ${n}</span>`).join('')}</div></div>
   <div class="card"><b>How XP works</b><ul class="muted">
   <li><b>Deen XP</b>: Islamic tasks, salah (+4 in its time, +2 late), Islamic time logged, finishing istighfar. A logged sin counts against Deen. <b>Dunya XP</b>: everything else.</li>
   <li>Completion % counts tasks equally, so worship weighs the same in your % as study.</li>
@@ -1018,7 +1034,7 @@ function vSet(){
   <label><input type="checkbox" data-set="salahAlerts" ${s.salahAlerts?'checked':''}> Notify me when each prayer begins, and 25 min before it ends if I haven't marked it</label></div>
   <div class="card"><b>Sections</b>
   <label><input type="checkbox" data-set="groupSec" ${s.groupSec?'checked':''}> Group Today's tasks by section (off = one simple list)</label>
-  <div style="margin-top:8px">${cfg.sections.map(x=>`<div class="secrow"><span style="flex:1">${esc(x.icon)} ${esc(x.name)} ${x.worship?'<span class="chip">Deen</span>':''} <span class="muted" style="font-size:12px">· ${cfg.tasks.filter(t=>t.sec===x.id&&!t.end).length} tasks</span></span><button class="btn d" data-act="delsec" data-id="${x.id}">Delete</button></div>`).join('')}</div>
+  <div style="margin-top:8px">${cfg.sections.map(x=>`<div class="secrow"><span style="flex:1">${secIcon(x)} ${esc(x.name)} ${x.worship?'<span class="chip">Deen</span>':''} <span class="muted" style="font-size:12px">· ${cfg.tasks.filter(t=>t.sec===x.id&&!t.end).length} tasks</span></span><button class="btn d" data-act="delsec" data-id="${x.id}">Delete</button></div>`).join('')}</div>
   <button class="btn" data-act="addsec" style="margin-top:8px">＋ New section</button></div>
   <div class="card"><b>Check-ins</b>
   <label><input type="checkbox" data-set="checkins" ${s.checkins?'checked':''}> Ask me what I did</label>
@@ -1029,9 +1045,10 @@ function vSet(){
   <label>My schedule</label><select data-set="sleepMode"><option value="regular" ${s.sleepMode==='regular'?'selected':''}>Regular: sleep at night</option><option value="flexible" ${s.sleepMode==='flexible'?'selected':''}>Flexible: sometimes I sleep by day and work at night</option></select>
   <label><input type="checkbox" data-set="bedNudge" ${s.bedNudge?'checked':''}> Nudge me to go to bed (stops once I tap Sleep)</label>
   ${s.sleepMode==='regular'?`<div class="two"><div><label>Start nudging at</label><input type="time" data-set="bedFrom" value="${s.bedFrom}"></div><div><label>Bedtime target</label><input type="time" data-set="bedTarget" value="${s.bedTarget}"></div></div><p class="muted" style="font-size:12px">In bed by the target: +5 XP. More than 90 min late: −5 XP.</p>`:`<label>Nudge me after I've been awake (hours)</label><input type="number" min="10" max="22" data-set="awakeHours" value="${s.awakeHours}"><p class="muted" style="font-size:12px">Counted from when you last tapped "I'm awake". No bedtime XP in flexible mode.</p>`}
+  <label>Sleep target (hours a night)</label><input type="number" min="5" max="11" step="0.5" data-set="sleepTarget" value="${s.sleepTarget||8}">
   <label><input type="checkbox" data-set="fajrWake" ${s.fajrWake?'checked':''}> Fajr alert, even while I'm asleep</label></div>
   <div class="card"><b>Trips</b><label>Catch-up work per excused trip day (minutes)</label><input type="number" min="0" max="240" step="15" data-set="makeupMin" value="${s.makeupMin}">
-  ${cfg.trip?'':'<button class="btn" data-act="trip" style="margin-top:8px">✈️ Plan a trip</button>'}</div>
+  ${cfg.trip?'':'<button class="btn" data-act="trip" style="margin-top:8px">'+ic('plane')+' Plan a trip</button>'}</div>
   <div class="card"><b>Prayer times</b><p class="muted" style="margin:4px 0">Calculated on the device (Karachi 18°/18°). Check against your local masjid once; times can differ by a few minutes.</p>
   <div class="two"><div><label>Latitude</label><input type="number" step="0.0001" data-loc="lat" value="${L.lat}"></div><div><label>Longitude</label><input type="number" step="0.0001" data-loc="lng" value="${L.lng}"></div></div>
   <label>Asr</label><select data-loc="asr"><option value="2" ${L.asr==2?'selected':''}>Hanafi (later)</option><option value="1" ${L.asr==1?'selected':''}>Shafi'i / standard (earlier)</option></select>
@@ -1039,7 +1056,8 @@ function vSet(){
   <div class="card"><b>Rules</b>
   <label>Istighfar repetitions required after a sin</label><input type="number" min="1" max="1000" data-set="ist" value="${s.ist}">
   <label>Base free time per day (minutes)</label><input type="number" min="0" max="600" data-set="baseFree" value="${s.baseFree}"></div>
-  <div class="card"><div class="row"><span class="muted">App build ${APP_BUILD||'dev'}${updateAvail?` · <b>build ${updateAvail} available</b>`:''}</span>${updateAvail?`<a class="btn p" style="text-decoration:none" href="${APK_URL}" target="_blank">⬇ Download</a>`:'<button class="btn" data-act="updchk">Check for updates</button>'}</div></div>
+  <div class="card"><div class="row"><span class="muted">App build ${APP_BUILD||'dev'}${updateAvail?` · <b>build ${updateAvail} available</b>`:''}</span>${updateAvail?`<a class="btn p" style="text-decoration:none" href="${APK_URL}" target="_blank">${ic('download')} Download</a>`:'<button class="btn" data-act="updchk">Check for updates</button>'}</div></div>
+  <div class="card"><div class="row"><div><b>Start fresh</b><div class="muted" style="font-size:12px">Erase your progress, or everything.</div></div><button class="btn d" data-act="reset">${ic('trash')} Start fresh</button></div></div>
   <div class="card"><b>Backup</b><p class="muted">Your data lives only on this phone. Uninstalling the app deletes it. Copy a backup now and then, and paste it somewhere safe (e.g. a note or email to yourself).</p>
   <button class="btn p" data-act="bkcopy">Copy backup</button>
   <label>Restore from a backup</label><textarea id="bk-in" rows="3" placeholder="Paste backup text here"></textarea><button class="btn d" data-act="bkload" style="margin-top:6px">Restore (replaces current data)</button></div>`;
@@ -1051,7 +1069,7 @@ function taskModal(id,dateDefault){
   const tm=t?.anchor?'prayer':t?.time?'fixed':'none';
   modal(`<h2 style="margin:0 0 4px">${t?'Edit task':'New task'}</h2>
   <label>Task</label><input id="f-name" value="${esc(t?.name||'')}" placeholder="e.g. Revise calculus ch.3">
-  <label>Section</label><select id="f-sec">${cfg.sections.map(s=>`<option value="${s.id}" ${(t?t.sec:(cfg.sections.find(x=>!x.worship)||cfg.sections[0]).id)===s.id?'selected':''}>${esc(s.icon)} ${esc(s.name)}</option>`).join('')}</select>
+  <label>Section</label><select id="f-sec">${cfg.sections.map(s=>`<option value="${s.id}" ${(t?t.sec:(cfg.sections.find(x=>!x.worship)||cfg.sections[0]).id)===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
   <label>Repeats</label><select id="f-rep"><option value="daily" ${only?'':'selected'}>Every day</option><option value="date" ${only?'selected':''}>Only on one day</option></select>
   <div id="f-datewrap" style="${only?'':'display:none'}"><label>Day</label><input id="f-date" type="date" value="${esc(t?.date||dateDefault||todayKey())}"></div>
   <label>Estimated time</label><select id="f-min">${[0,5,10,15,20,30,45,60,90,120,180].map(n=>`<option value="${n}" ${((t?.min)||0)===n?'selected':''}>${n?fmtH(n):'No estimate'}</option>`).join('')}</select>
@@ -1073,7 +1091,7 @@ function taskModal(id,dateDefault){
 function logModal(defMin=60,head=''){
   const f=free(todayKey());
   modal(`${head?`<div class="pill g" style="margin-bottom:8px">${esc(head)}</div>`:''}<h2 style="margin:0 0 4px">What did you do?</h2><p class="muted" style="margin:0">Be exact. The app only helps if the log is true.</p>
-  <label>Activity</label><div class="cats" id="cats">${Object.entries(CATS).map(([k,c])=>`<button data-cat="${k}">${c.label}</button>`).join('')}</div>
+  <label>Activity</label><div class="cats" id="cats">${Object.entries(CATS).map(([k,c])=>`<button data-cat="${k}">${ic(c.i)} ${c.label}</button>`).join('')}</div>
   <label>Minutes</label><input id="l-min" type="number" min="5" max="600" value="${defMin}">
   <label>Note (optional)</label><input id="l-note" placeholder="what exactly?">
   <div id="l-topicwrap" style="display:none"><label>Topic studied (adds revision reminders after 1, 3, 7 days)</label><input id="l-topic" placeholder="e.g. Integration by parts"></div>
@@ -1116,20 +1134,20 @@ function dlModal(id){
   modal(`<h2 style="margin:0 0 4px">${x?'Edit deadline':'New deadline'}</h2>
   <label>Task</label><input id="d-name" value="${esc(x?.name||'')}">
   <div class="two"><div><label>Due</label><input id="d-due" type="datetime-local" value="${dv}"></div><div><label>Estimated minutes</label><input id="d-min" type="number" min="0" step="5" value="${x?.min??60}"></div></div>
-  <label>Section</label><select id="d-sec">${cfg.sections.map(s=>`<option value="${s.id}" ${x?.sec===s.id?'selected':''}>${esc(s.icon)} ${esc(s.name)}</option>`).join('')}</select>
+  <label>Section</label><select id="d-sec">${cfg.sections.map(s=>`<option value="${s.id}" ${x?.sec===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
   <div class="row" style="margin-top:14px">${x?`<button class="btn d" data-act="dldel" data-id="${x.id}">Delete</button>`:'<span></span>'}<span><button class="btn" data-close>Cancel</button> <button class="btn p" data-act="dlsave" data-id="${x?.id||''}">Save</button></span></div>`);
 }
 function sheet(){
   const out=activeOut(),ft=cfg.freeT,sl=cfg.sleep.on;
-  const T=[['log','⏱','Log activity'],['addtask','✅','New task'],['dlnew','⏳','New deadline'],[ft?'freestop':'freestart','🎮',ft?'Stop free time':'Start free time'],
-    [out?'back':'out',out?'🏠':'🚪',out?"I'm back":'Going out'],[sl?'wake':'sleep',sl?'☀️':'😴',sl?"I'm awake":'Going to sleep'],['sinlog','🧭','Sin check'],['trip','✈️','Plan a trip']];
-  modal(`<div class="row"><h2 style="margin:0">Quick actions</h2><button class="ic" data-close aria-label="Close">✕</button></div><div class="tiles">${T.map(([a,i,l])=>`<button class="tile ${(a==='freestop'||a==='back'||a==='wake')?'hot':''}" data-act="${a}"><i>${i}</i>${l}</button>`).join('')}</div>`);
+  const T=[['log','clock','Log activity'],['addtask','checkSq','New task'],['dlnew','hourglass','New deadline'],[ft?'freestop':'freestart','gamepad',ft?'Stop free time':'Start free time'],
+    [out?'back':'out',out?'home':'logout',out?"I'm back":'Going out'],[sl?'wake':'sleep',sl?'sun':'bed',sl?"I'm awake":'Going to sleep'],['sinlog','compass','Sin check'],['sleepadd','zzz','Add past sleep'],['trip','plane','Plan a trip'],['reset','refresh','Start fresh']];
+  modal(`<div class="row"><h2 style="margin:0">Quick actions</h2><button class="ic" data-close aria-label="Close">${ic('x')}</button></div><div class="tiles">${T.map(([a,i,l])=>`<button class="tile ${(a==='freestop'||a==='back'||a==='wake')?'hot':''}" data-act="${a}"><i>${ic(i)}</i>${l}</button>`).join('')}</div>`);
 }
 function sinModal(){
   sinModal.st={min:15,guilt:3,rep:''};
   modal(`<h2 style="margin:0 0 2px">Sin check</h2><p class="muted" style="margin:0">No details asked. Just honesty between you and Allah. Saved only on this phone.</p>
   <label>How long did it last?</label><div id="smin">${[5,15,30,60,120].map(m=>`<button type="button" class="pill2 ${m===15?'on':''}" data-smin="${m}">${fmtH(m)}</button>`).join(' ')} <input id="s-min" class="mini num" type="number" min="1" placeholder="min"></div>
-  <label>How guilty do you feel?</label><div class="guilt" id="sg">${['😐','😕','😔','😢','💔'].map((e,i)=>`<button type="button" data-sg="${i+1}" class="${i===2?'on':''}">${e}<small>${['a little','some','guilty','very','deeply'][i]}</small></button>`).join('')}</div>
+  <label>How guilty do you feel?</label><div class="guilt" id="sg">${[1,2,3,4,5].map((e,i)=>`<button type="button" data-sg="${i+1}" class="${i===2?'on':''}"><span class="pips">${[1,2,3,4,5].map(j=>`<i class="${j<=e?'on':''}"></i>`).join('')}</span><small>${['a little','some','guilty','very','deeply'][i]}</small></button>`).join('')}</div>
   <label>Have you repented?</label><div class="seg2" id="srep" style="width:max-content"><button type="button" data-srep="yes">Yes, I repented</button><button type="button" data-srep="no">Not yet</button></div>
   <div class="row" style="margin-top:16px"><button class="btn" data-close>Cancel</button><button class="btn p" data-act="savesin">Save</button></div>`);
 }
@@ -1142,10 +1160,10 @@ function sinHTML(){
   const k=deenKey(),d=days[k],L=(d?.logs||[]).filter(l=>l.cat==='sin'),a=sinWeek(k),b=sinWeek(addDays(k,-7));
   const pend=[];for(let i=0;i<14;i++){const dk=addDays(k,-i);(days[dk]?.logs||[]).forEach(l=>{if(l.cat==='sin'&&l.rep==='no')pend.push([dk,l])})}
   const q=!d?.muh&&!L.length?`<div style="margin:4px 0 10px"><div style="font-weight:600;margin-bottom:8px">Today's muhasaba: did you commit a sin today?</div><div class="row" style="justify-content:flex-start;gap:8px"><button class="btn b" data-act="muhclean">No, alhamdulillah</button><button class="btn" data-act="sinlog">Yes</button></div></div>`
-    :`<div class="row" style="margin:2px 0 8px"><span class="muted" style="font-size:13px">${L.length?`${L.length} logged today`:'✓ Today marked clean. Alhamdulillah.'}</span><button class="linkbtn" data-act="sinlog">${L.length?'Log another':'Log a sin'}</button></div>`;
+    :`<div class="row" style="margin:2px 0 8px"><span class="muted" style="font-size:13px">${L.length?`${L.length} logged today`:ic('check')+' Today marked clean. Alhamdulillah.'}</span><button class="linkbtn" data-act="sinlog">${L.length?'Log another':'Log a sin'}</button></div>`;
   const arrow=(x,y,lowGood)=>x===y?'<span class="muted">=</span>':((x<y)===lowGood?'<span class="pos">▲ better</span>':'<span class="neg">▼ worse</span>');
   const verdict=!a.n&&!b.n?'No sins logged in two weeks. Keep guarding yourself.':a.n<b.n||(a.n===b.n&&a.min<b.min)?'Better than last week. Alhamdulillah, keep going.':a.n>b.n||a.min>b.min?'A harder week than the last. Repent, and plan around what triggered it.':'About the same as last week.';
-  return `<div class="card"><div class="h3row"><h3>🧭 Sin tracker</h3><small>last 7 days</small></div>${q}
+  return `<div class="card"><div class="h3row"><h3>${ic('compass')} Sin tracker</h3><small>last 7 days</small></div>${q}
   <div class="mbars">${a.ks.map((dk,i)=>`<div><i class="${a.per[i]?'':'z'}" style="height:${a.per[i]?Math.min(100,25*a.per[i]):6}%"></i>${['S','M','T','W','T','F','S'][new Date(dk+'T12:00').getDay()]}</div>`).join('')}</div>
   <div class="alert ${a.n<b.n||(!a.n&&!b.n)?'':'warn2'}" style="${a.n<b.n||(!a.n&&!b.n)?'background:var(--teal2);color:var(--blueT)':''}">${verdict}</div>
   <table class="cmp"><tr><td class="muted">This week vs last</td><td><b>This</b></td><td class="muted">Last</td><td></td></tr>
@@ -1156,6 +1174,42 @@ function sinHTML(){
   <tr><td>Clean days marked</td><td>${a.clean}</td><td class="muted">${b.clean}</td><td>${arrow(a.clean,b.clean,false)}</td></tr></table>
   ${pend.length?`<div style="margin-top:12px"><b style="font-size:14px">Not yet repented</b>${pend.map(([dk,l])=>`<div class="row" style="padding:7px 0;border-top:1px solid var(--line)"><span class="muted" style="font-size:13px">${esc(dk)} · ${fmtH(l.min||0)}</span><button class="btn p" data-act="sinrep" data-day="${dk}" data-id="${l.id}">I've repented</button></div>`).join('')}</div>`:''}
   <p class="muted" style="font-size:12px;margin:10px 0 0">Guilt is a sign of a living heart, not something to hide. Clean days give no XP on purpose, so there's never a reason to answer anything but the truth.</p></div>`;
+}
+function sleepAll(){const a=[];for(const k in days)(days[k].sleeps||[]).forEach((s,i)=>a.push({...s,k,i}));return a.sort((x,y)=>x.start-y.start)}
+function sleepNights(n){const L=sleepAll();return [...Array(n)].map((_,i)=>{const k=addDays(todayKey(),i-n+1),S=L.filter(s=>keyOf(new Date(s.end))===k);return {k,min:S.reduce((a,s)=>a+s.min,0),S}})}
+function sleepStats(){
+  const W=sleepNights(7),tgt=(cfg.settings.sleepTarget||8)*60,has=W.filter(w=>w.min>0),avg=has.length?has.reduce((a,w)=>a+w.min,0)/has.length:0;
+  const main=sleepAll().filter(s=>s.min>=180&&s.end>Date.now()-7*864e5),bm=main.map(s=>{let m=new Date(s.start).getHours()*60+new Date(s.start).getMinutes();if(m<720)m+=1440;return m});
+  const mean=bm.length?bm.reduce((a,b)=>a+b,0)/bm.length:0,sd=bm.length>1?Math.sqrt(bm.reduce((a,b)=>a+(b-mean)**2,0)/bm.length):0;
+  const debt=has.reduce((a,w)=>a+Math.max(0,tgt-w.min),0);
+  return {W,tgt,avg,last:W[6].min,bed:bm.length?fromMin(mean):'—',sd,debt,n:has.length};
+}
+function sleepMini(){
+  const s=sleepStats();if(!s.n&&!cfg.sleep.on)return '';
+  return `<div class="card" data-tab="week" style="cursor:pointer;padding:12px 16px"><div class="row"><span>${ic('bed')} <b>Sleep</b> <span class="muted" style="font-size:13px">· last night ${s.last?fmtH(s.last):'—'} · avg ${s.avg?fmtH(s.avg):'—'}</span></span><span class="muted">›</span></div></div>`;
+}
+function sleepCard(){
+  const s=sleepStats(),mx=Math.max(s.tgt+60,...s.W.map(w=>w.min),1),recent=sleepAll().slice(-6).reverse();
+  const verdict=!s.n?'No sleep logged yet. Tap Sleep before bed and Awake when you get up, or add a past night below.':s.avg<s.tgt-60?`You're averaging ${fmtH(s.avg)}, well under your ${fmtH(s.tgt)} target. Sleep debt this week: ${fmtH(s.debt)}.`:s.sd>75?`Duration is okay, but your bedtime moves around a lot (±${fmtH(s.sd)}). A steady bedtime matters as much as hours.`:'Good: close to your target and fairly regular.';
+  return `<div class="card"><div class="h3row"><h3>${ic('bed')} Sleep</h3><small>last 7 days</small></div>
+  <div class="stat"><div>Last night<b class="num">${s.last?fmtH(s.last):'—'}</b></div><div>7-day average<b class="num ${s.avg&&s.avg<s.tgt-60?'neg':''}">${s.avg?fmtH(s.avg):'—'}</b></div><div>Avg bedtime<b class="num">${s.bed}</b></div><div>Bedtime spread<b class="num">${s.sd?'±'+fmtH(s.sd):'—'}</b></div></div>
+  <div class="sleepbars">${s.W.map(w=>`<div><i class="${w.min&&w.min<s.tgt-60?'low':''}" style="height:${w.min/mx*70}%"></i>${['S','M','T','W','T','F','S'][new Date(w.k+'T12:00').getDay()]}<br>${w.min?(w.min/60).toFixed(1):''}</div>`).join('')}</div>
+  <p class="muted" style="font-size:12px;margin:6px 0 0">Blue: within an hour of your ${fmtH(s.tgt)} target · Pink: short night. Hours under each bar.</p>
+  <div class="alert ${s.n&&s.avg<s.tgt-60?'warn2':''}" style="${!s.n||s.avg>=s.tgt-60?'background:var(--soft);color:var(--ink)':''}">${verdict}</div>
+  ${recent.length?`<div style="margin-top:10px">${recent.map(r=>`<div class="row" style="padding:7px 0;border-top:1px solid var(--line);font-size:14px"><span class="num">${new Date(r.start).toLocaleDateString('en-GB',{day:'numeric',month:'short'})} · ${hhmm(new Date(r.start))} → ${hhmm(new Date(r.end))}</span><span class="num"><b>${fmtH(r.min)}</b> <button class="ic" data-act="sleepdel" data-day="${r.k}" data-i="${r.i}" aria-label="Delete">${ic('trash')}</button></span></div>`).join('')}</div>`:''}
+  <button class="linkbtn" data-act="sleepadd">${ic('plus')} Add a night I forgot to log</button></div>`;
+}
+function sleepAddModal(){
+  const y=addDays(todayKey(),-1);
+  modal(`<h2 style="margin:0 0 4px">Add sleep</h2><p class="muted" style="margin:0">For a night or nap you forgot to log.</p>
+  <div class="two"><div><label>Went to sleep</label><input id="sa-s" type="datetime-local" value="${y}T23:00"></div><div><label>Woke up</label><input id="sa-e" type="datetime-local" value="${todayKey()}T06:30"></div></div>
+  <div class="row" style="margin-top:14px"><button class="btn" data-close>Cancel</button><button class="btn p" data-act="sleepsave">Save</button></div>`);
+}
+function resetModal(){
+  modal(`<h2 style="margin:0 0 4px">Start fresh</h2><p class="muted" style="margin:0 0 10px">Choose what to erase. This can't be undone, so copy a backup first (Settings → Backup) if you might want it.</p>
+  <div class="tiles" style="grid-template-columns:1fr"><button class="tile" data-act="resetprog"><i>${ic('refresh')}</i><span>Erase progress only<br><span class="muted" style="font-weight:500;font-size:12px">XP, levels, streaks, logs, salah, sins, sleep and history go. Your tasks, sections, deadlines and settings stay.</span></span></button>
+  <button class="tile" data-act="resetall" style="border-color:var(--red)"><i>${ic('trash')}</i><span>Erase everything<br><span class="muted" style="font-weight:500;font-size:12px">Back to a brand-new app, as on the first install.</span></span></button></div>
+  <div class="row" style="margin-top:14px"><button class="btn" data-close>Cancel</button><span></span></div>`);
 }
 function tripModal(){
   modal(`<h2 style="margin:0 0 4px">Plan a trip</h2><p class="muted" style="margin:0">During the trip only worship reminders stay on. Days with nothing done are excused, and become catch-up work afterwards.</p>
@@ -1168,7 +1222,7 @@ function sleepModal(){
   modal(`<h2 style="margin:0 0 4px">Going to sleep?</h2>
   ${left.length?`<div class="card warn" style="margin:8px 0"><b>Before you sleep</b><div class="muted">Not ticked yet: ${left.map(t=>esc(t.name)).join(', ')}</div></div>`:''}
   <p class="muted">Recite the sleep adhkar (Ayat al-Kursi, the last two ayat of al-Baqarah, the three Quls). Reminders pause until you tap "I'm awake".</p>
-  <div class="row"><button class="btn" data-close>Not yet</button><button class="btn p" data-act="dosleep">😴 Going to sleep now</button></div>`);
+  <div class="row"><button class="btn" data-close>Not yet</button><button class="btn p" data-act="dosleep">${ic('bed')} Going to sleep now</button></div>`);
 }
 function goSleep(){
   if(cfg.focus)endFocus(false,true);if(cfg.freeT)stopFree(true);
@@ -1243,6 +1297,19 @@ document.addEventListener('click',async e=>{
   else if(act==='periodendsave'){const v=$('#pe').value;if(!v||v<cfg.period.start){toast('Check the date.');return}cfg.period.cycles.push({start:cfg.period.start,end:v});cfg.period.on=false;cfg.period.start='';saveCfg();closeModal();render();toast('Remember to make ghusl before your next prayer.')}
   else if(act==='updchk'){toast('Checking…');await checkUpdate(true);if(!updateAvail)toast('You have the latest version.')}
   else if(act==='sheet')sheet();
+  else if(act==='sleepadd')sleepAddModal();
+  else if(act==='sleepsave'){const s=new Date($('#sa-s').value).getTime(),e2=new Date($('#sa-e').value).getTime();if(!s||!e2||e2<=s||e2-s>16*3600e3){toast('Check the times (up to 16 hours).');return}if(e2>Date.now()){toast('Wake time is in the future.');return}const kk=keyOf(new Date(s));day(kk).sleeps.push({start:s,end:e2,min:Math.round((e2-s)/60e3)});save(kk);closeModal();render();toast('Sleep added.')}
+  else if(act==='sleepdel'){const dk=b.dataset.day,i=+b.dataset.i;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.style.color='var(--roseT)';toast('Tap again to delete this entry.');return}days[dk].sleeps.splice(i,1);save(dk);render()}
+  else if(act==='reset')resetModal();
+  else if(act==='resetprog'||act==='resetall'){
+    if(b.dataset.sure!=='1'){b.dataset.sure='1';b.style.background='var(--red)';b.querySelector('span').firstChild.textContent=act==='resetall'?'Tap again: erase EVERYTHING':'Tap again: erase all progress';return}
+    try{if(LN){const pend=await LN.getPending();if(pend.notifications?.length)await LN.cancel({notifications:pend.notifications.map(n=>({id:n.id}))})}}catch{}
+    try{const ks=[];for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));
+      if(act==='resetall'){ks.filter(x=>x.startsWith('iq_')).forEach(x=>localStorage.removeItem(x))}
+      else{const c=JSON.parse(JSON.stringify(cfg));c.revs=[];c.trips=[];c.trip=null;c.makeup={debt:0,total:0};c.sleep={on:false,start:0,lastWake:0};c.focus=null;c.freeT=null;c.period={on:false,start:'',cycles:[]};const t0=todayKey();c.tasks=c.tasks.filter(t=>!t.end&&(!t.date||t.date>=t0)).map(t=>({...t,from:t.date?t.from:addDays(t0,-1)}));c.dls=(c.dls||[]).filter(x=>!x.done).map(x=>({...x,spent:0,pen:false,pulled:''}));localStorage.setItem('iq_cfg',JSON.stringify(c));localStorage.removeItem('iq_days')}
+    }catch{}
+    location.reload();
+  }
   else if(act==='dlnew')dlModal();
   else if(act==='sinlog')sinModal();
   else if(act==='savesin'){
