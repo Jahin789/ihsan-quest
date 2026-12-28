@@ -288,6 +288,7 @@ function migrate(c){
   if(!c.sleep){c.sleep={on:false,start:0,lastWake:0};ch=true}
   if(!c.dls){c.dls=[];c.focus=null;c.freeT=null;ch=true}
   if(!c.period){c.period={on:false,start:'',cycles:[]};ch=true}
+  if(!c.v4){c.v4=true;ch=true;c.tasks.forEach(t=>{if(!t.urgent||t.dueBy!==undefined)return;if(!t.time||t.time==='00:00'){t.dueBy='';if(t.time==='00:00'){t.time='';t.refund00=true}}else t.dueBy=t.time})}
   if(!c.v3){const M={'Morning adhkar':10,'Evening adhkar':10,'Read at least one ayah of Quran':10,"Read about one of Allah's names / learn something Islamic":15,'Study block 1':60,'Study block 2':60,'Plan tomorrow':10};c.tasks.forEach(t=>{if(t.min==null)t.min=M[t.name]||0});c.v3=true;ch=true}
   if(!c.v||c.v<2){
     c.sections.forEach(x=>{if(x.id==='isl')x.worship=true});
@@ -406,9 +407,14 @@ function capacity(){
   const avail=cfg.settings.capMode==='hours'?Math.max(0,cfg.settings.dailyHours*60-doneMin):Math.max(0,(capEnd()-Date.now())/60000);
   return {avail,com,doneMin,unplanned:avail-com,over:com>avail,noEst};
 }
-function countdown(due){
+function urgentDue(t,k){const b=t.dueBy||'';return b&&b!=='00:00'?tsAt(k,b):tsAt(addDays(k,1),'00:00')}
+const urgentLabel=t=>t.dueBy&&t.dueBy!=='00:00'?t.dueBy:'end of day';
+const fmtDueX=x=>x.allDay?`${new Date(x.due).toLocaleDateString('en-GB',{day:'numeric',month:'short'})} · end of day`:fmtDue(x.due);
+function countdown(due,allDay){
   const ms=new Date(due)-Date.now();
   if(ms<=0)return {txt:'Overdue',cls:'b-over',ms};
+  if(allDay){const dk=keyOf(new Date(due)),t=todayKey(),n=Math.round((new Date(dk+'T12:00')-new Date(t+'T12:00'))/864e5);
+    return {txt:n<=0?'Due today':n===1?'Due tomorrow':`Due in ${n} days`,cls:n<=1?'b-soon':'b-due',ms}}
   const m=Math.floor(ms/60000),hh=Math.floor(m/60),dd=Math.floor(hh/24);
   return {txt:dd>=2?`Due in ${dd} days`:hh>=1?`Due in ${hh}h ${m%60}m`:`Due in ${m}m`,cls:ms<24*3600e3?'b-soon':'b-due',ms};
 }
@@ -424,7 +430,7 @@ function dlRisk(x){
   if(x.done)return null;const left=Math.max(0,(x.min||0)-(x.spent||0)/60),cd=countdown(x.due);
   if(cd.ms<=0)return {lvl:'overdue',msg:'Past its deadline'};
   if(!left)return null;
-  if(left>cd.ms/60000)return {lvl:'risk',msg:`Needs ${fmtH(left)} but only ${fmtH(cd.ms/60000)} remain on the clock`};
+  if(!x.allDay&&left>cd.ms/60000)return {lvl:'risk',msg:`Needs ${fmtH(left)} but only ${fmtH(cd.ms/60000)} remain on the clock`};
   const w=workableBefore(x.due);if(left>w)return {lvl:'risk',msg:`Needs ${fmtH(left)}; your capacity before the deadline is ${fmtH(w)}`};
   return null;
 }
@@ -542,10 +548,9 @@ function sweep(){
   for(const k of [addDays(tk,-1),tk]){
     for(const t of applicable(k)){
       if(!t.urgent||isWorship(t)||tripOn(k))continue;
-      const tt=taskTime(t,k);if(!tt)continue;
       const d=day(k);
       if(d.done[t.id]!=null||d.pen[t.id]!=null)continue;
-      if(k<tk||hhmm(now)>=tt){
+      if(Date.now()>=urgentDue(t,k)){
         const loss=Math.round(t.xp*1.5);d.pen[t.id]=loss;d.fin=false;save(k);changed=true;
         notify(`Missed urgent task: "${t.name}" (−${loss} XP)`);
       }
@@ -557,6 +562,7 @@ function sweep(){
       if(tripOn(k)&&p===0&&!d.excused){d.excused=true;cfg.makeup.debt+=cfg.settings.makeupMin;cfg.makeup.total+=cfg.settings.makeupMin;saveCfg()}
       d.fin=true;save(k);changed=true}
   }
+  for(const t of cfg.tasks)if(t.refund00){delete t.refund00;let r=0;for(const k in days)if(days[k].pen?.[t.id]!=null&&k>=addDays(tk,-3)){r+=days[k].pen[t.id];delete days[k].pen[t.id];save(k)}saveCfg();changed=true;if(r)setTimeout(()=>toast(`Refunded ${r} XP for "${t.name}": 00:00 was read as the start of the day.`),1500)}
   for(const x of cfg.dls||[]){
     if(x.pulled&&x.pulled<tk&&!x.done){x.pulled=tk;saveCfg();changed=true}
     if(!x.done&&!x.pen&&new Date(x.due)<now){x.pen=true;const d=day(tk);d.pen['dl_'+x.id]=Math.round(x.xp*1.5);save(tk);saveCfg();changed=true;notify(`Deadline missed: "${x.name}" (−${Math.round(x.xp*1.5)} XP)`)}
@@ -577,12 +583,14 @@ function remind(now){
   const k=todayKey(),hm=hhmm(now);
   if(cfg.sleep.on)return;
   for(const t of applicable(k)){
+    if(t.urgent&&!isWorship(t)&&days[k]?.done?.[t.id]==null&&!tripOn(k)){const due=urgentDue(t,k),w=t.dueBy&&t.dueBy!=='00:00'?30:60;
+      if(hm===hhmm(new Date(due-w*60e3))&&!reminded.has(k+t.id+'w')){reminded.add(k+t.id+'w');notify(`${w===60?'1 hour':'30 min'} left for urgent task: ${t.name}`)}}
     const tt=taskTime(t,k);
     if(!tt||days[k]?.done?.[t.id]!=null)continue;
     if(tripOn(k)&&!isWorship(t))continue;
     const key=`${k}|${t.id}`;
     if(hm===tt&&!reminded.has(key+'a')){reminded.add(key+'a');notify(`${t.urgent&&!isWorship(t)?'Urgent: ':'Reminder: '}${t.name}`)}
-    if(t.urgent&&!isWorship(t)&&hm===fromMin(toMin(tt)-30)&&!reminded.has(key+'w')){reminded.add(key+'w');notify(`30 min left: ${t.name}`)}
+
   }
   if(cfg.settings.tahajjud)for(const nk of [addDays(k,-1),k]){
     const t=nightOf(nk).third;
@@ -653,11 +661,10 @@ async function schedNow(){
     for(let i=0;i<3;i++){
       const k=addDays(todayKey(),i),d=days[k];
       for(const t of applicable(k)){
+        if(t.urgent&&!isWorship(t)&&d?.done?.[t.id]==null&&!tripOn(k)){const due=urgentDue(t,k),eod=!(t.dueBy&&t.dueBy!=='00:00');add(due-(eod?60:30)*60e3,`${eod?'1 hour':'30 minutes'} left · urgent`,`${t.name} must be done by ${urgentLabel(t)}.`)}
         const tt=taskTime(t,k);if(!tt||d?.done?.[t.id]!=null)continue;
         if(tripOn(k)&&!isWorship(t))continue;
-        const at=tsAt(k,tt),u=t.urgent&&!isWorship(t);
-        add(at,u?'Urgent: deadline now':'Reminder',t.name);
-        if(u)add(at-30*60e3,'30 minutes left',t.name);
+        add(tsAt(k,tt),'Reminder',t.name);
       }
       if(cfg.settings.checkins&&!out&&!tripOn(k))for(const c of checkpoints(k)){if(!(d?.asked||[]).includes(c.id))add(tsAt(k,fromMin(c.t)),'Check-in',`What did you do? (${c.label})`,{type:'checkin',cp:c.id})}
       if(cfg.settings.tahajjud)add(tsAt(k,'00:00')+nightOf(k).thirdAbs*60e3,'Last third of the night','Time for tahajjud and du\u2019a.');
@@ -680,7 +687,8 @@ async function schedNow(){
       for(let j=0;j<8;j++)add(base+j*30*60e3,j?'Still awake?':'Time to sleep',`You've been awake about ${cfg.settings.awakeHours+j/2} hours. Sleep, then tap "Sleep" in the app.`,{type:'bed'});
     }
     for(const x of cfg.dls||[]){if(x.done)continue;const due=new Date(x.due).getTime();
-      add(due-24*3600e3,'Deadline tomorrow',`${x.name} · due ${fmtDue(x.due)}`);add(due-3*3600e3,'Deadline in 3 hours',x.name);add(due,'Deadline now',x.name)}
+      if(x.allDay){const dk=keyOf(new Date(due));add(tsAt(addDays(dk,-1),'20:00'),'Deadline tomorrow',`${x.name} is due by the end of tomorrow.`);add(tsAt(dk,'09:00'),'Due today',`${x.name} must be done before midnight.`);add(tsAt(dk,'21:00'),'3 hours left',`${x.name} is due at midnight.`)}
+      else{add(due-24*3600e3,'Deadline tomorrow',`${x.name} · due ${fmtDue(x.due)}`);add(due-3*3600e3,'Deadline in 3 hours',x.name);add(due,'Deadline now',x.name)}}
     if(cfg.freeT){const end=cfg.freeT.start+free(todayKey()).left*60e3;add(end-5*60e3,'5 minutes of free time left','Start wrapping up.',{},true);add(end,'Free time is up','Stop now: every 15 min over costs 5 XP.',{},true)}
     if(out)add(out.o.back,'Time to head back',`You said you'd be back from ${out.o.where} now. Tap when you're home.`,{type:'back'});
     list.sort((a,b)=>a.at-b.at);
@@ -740,7 +748,7 @@ function taskRow(t,k,editable,showTag){
   const run=cfg.focus?.id===t.id;
   return `<div class="task ${on?'done':''} ${run?'running':''}">
     <button class="chk ${on?'on':''}" ${editable?`data-act="toggle" data-id="${t.id}"`:'disabled'}>${on?ic('check'):''}</button>
-    <div class="nm"><span>${esc(t.name)}</span>${showTag?(s=>s?` <span class="stag">${secIcon(s)} ${esc(s.name)}</span>`:'')(cfg.sections.find(x=>x.id===t.sec)):''}${t.urgent&&!w?` <span class="urg">${ic('bolt')} urgent · by ${esc(when)}</span>`:when?` <span class="muted">· ${esc(when)}</span>`:''}${pen?' <span class="urg">missed −'+d.pen[t.id]+'</span>':''}</div>
+    <div class="nm"><span>${esc(t.name)}</span>${showTag?(s=>s?` <span class="stag">${secIcon(s)} ${esc(s.name)}</span>`:'')(cfg.sections.find(x=>x.id===t.sec)):''}${t.urgent&&!w?` <span class="urg">${ic('bolt')} urgent · by ${esc(urgentLabel(t))}</span>`:''}${when?` <span class="muted">· ${t.urgent&&!w?'reminder ':''}${esc(when)}</span>`:''}${pen?' <span class="urg">missed −'+d.pen[t.id]+'</span>':''}</div>
     ${t.min?`<span class="est num">${fmtH(t.min)}</span>`:''}<span class="xp">${t.xp} XP</span>
     ${editable&&!on?`<button class="ic" data-act="focus" data-kind="task" data-id="${t.id}" aria-label="Start timer">${run&&!cfg.focus.paused?ic('pause'):ic('play')}</button>`:''}
     ${editable?`<button class="ed" data-act="edit" data-id="${t.id}">${ic('pencil')}</button>`:''}</div>`;
@@ -804,11 +812,11 @@ function tripBanner(){
   return h;
 }
 function dlRow(x,where){
-  const r=dlRisk(x),cd=countdown(x.due),run=cfg.focus?.id===x.id,sec=cfg.sections.find(s=>s.id===x.sec);
+  const r=dlRisk(x),cd=countdown(x.due,x.allDay),run=cfg.focus?.id===x.id,sec=cfg.sections.find(s=>s.id===x.sec);
   return `<div class="task ${x.done?'done':''} ${r?r.lvl:''} ${run?'running':''}">
     <button class="chk ${x.done?'on':''}" data-act="dltoggle" data-id="${x.id}">${x.done?ic('check'):''}</button>
     <div class="nm"><span>${esc(x.name)}</span>
-      <div class="meta">${x.min?`<span class="est num">${fmtH(x.min)}${x.spent>=60?' · '+fmtH(x.spent/60)+' done':''}</span>`:''}${sec?`<span class="badge2 tag">${secIcon(sec)} ${esc(sec.name)}</span>`:''}${!x.done?`<span class="badge2 ${cd.cls} num">${cd.txt}</span>`:''}<span class="muted num">${esc(fmtDue(x.due))}</span></div>
+      <div class="meta">${x.min?`<span class="est num">${fmtH(x.min)}${x.spent>=60?' · '+fmtH(x.spent/60)+' done':''}</span>`:''}${sec?`<span class="badge2 tag">${secIcon(sec)} ${esc(sec.name)}</span>`:''}${!x.done?`<span class="badge2 ${cd.cls} num">${cd.txt}</span>`:''}<span class="muted num">${esc(fmtDueX(x))}</span></div>
       ${r?`<div class="warnTxt">${ic('alert')} ${esc(r.msg)}</div>`:''}
       <div class="meta" style="margin-top:6px"><span class="xp">${x.xp} XP</span>
     ${!x.done?`<button class="ic" data-act="focus" data-kind="dl" data-id="${x.id}" aria-label="Start timer">${run&&!cfg.focus.paused?ic('pause')+' Pause':ic('play')+' Timer'}</button>`:''}
@@ -836,12 +844,12 @@ function qaHTML(){
   return `<form class="card add" id="qa" autocomplete="off"><div class="addMain"><input id="qaT" placeholder="Quick add a task… press Enter" aria-label="Task title"><button class="btn p" type="submit">Add</button></div>
   <div class="addOpts"><span id="qaMins">${[15,30,60,120].map(m=>`<button type="button" class="pill2 ${qa.min===m?'on':''}" data-qmin="${m}">${fmtH(m)}</button>`).join(' ')}</span><input id="qaM" class="mini num" type="number" min="5" step="5" placeholder="min" aria-label="Custom minutes">
   <div class="seg2" id="qaType"><button type="button" class="${qa.type==='today'?'on':''}" data-qtype="today">Today</button><button type="button" class="${qa.type==='deadline'?'on':''}" data-qtype="deadline">Deadline</button></div>
-  <input id="qaD" class="mini" type="datetime-local" aria-label="Deadline" style="${qa.type==='deadline'?'':'display:none'}">
+  <span id="qaDW" style="${qa.type==='deadline'?'':'display:none'}"><input id="qaD" class="mini" type="date" aria-label="Due date" value="${addDays(todayKey(),1)}"> <input id="qaDT" class="mini" type="time" aria-label="Due time (optional)" title="Optional. Empty = end of that day"></span>
   <select id="qaS" class="mini" aria-label="Section" style="${cfg.sections.length>1?'':'display:none'}">${cfg.sections.map(s=>`<option value="${s.id}" ${sec===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div></form>`;
 }
 function dlSummary(){
   const open=(cfg.dls||[]).filter(x=>!x.done).sort((a,b)=>a.due<b.due?-1:1);if(!open.length)return '';
-  const n=open[0],risk=open.filter(dlRisk).length,cd=countdown(n.due);
+  const n=open[0],risk=open.filter(dlRisk).length,cd=countdown(n.due,n.allDay);
   return `<div class="card" style="cursor:pointer" data-tab="dl"><div class="row"><div><b>${ic('hourglass')} Next deadline:</b> ${esc(n.name)}<div class="meta"><span class="badge2 ${cd.cls} num">${cd.txt}</span>${risk?`<span class="badge2 b-soon">${risk} at risk</span>`:''}<span class="muted">${open.length} open</span></div></div><span class="muted">›</span></div></div>`;
 }
 function vDl(){
@@ -1077,7 +1085,9 @@ function taskModal(id,dateDefault){
   <label>Time</label><select id="f-tm"><option value="none" ${tm==='none'?'selected':''}>No time</option><option value="fixed" ${tm==='fixed'?'selected':''}>Fixed clock time</option><option value="prayer" ${tm==='prayer'?'selected':''}>Relative to a prayer</option></select>
   <div id="f-fixed" style="${tm==='fixed'?'':'display:none'}"><input id="f-time" type="time" value="${esc(t?.time||'')}"></div>
   <div id="f-prayer" class="two" style="${tm==='prayer'?'':'display:none'}"><select id="f-anc">${PRAYERS.map(([n,l])=>`<option value="${n}" ${t?.anchor===n?'selected':''}>${l}</option>`).join('')}</select><input id="f-off" type="number" step="5" value="${t?.off??15}" title="minutes after (negative = before)"></div>
-  <div id="f-urgwrap"><label><input type="checkbox" id="f-urg" ${t?.urgent?'checked':''}> Urgent: miss the time and I lose XP</label></div>
+  <div id="f-urgwrap"><label><input type="checkbox" id="f-urg" ${t?.urgent?'checked':''}> Urgent: if it isn't done in time, I lose XP</label>
+  <div id="f-duewrap" style="${t?.urgent?'':'display:none'}"><label>Must be done by</label><div class="two"><select id="f-duem"><option value="eod" ${!(t?.dueBy&&t.dueBy!=='00:00')?'selected':''}>End of the day (24:00)</option><option value="time" ${t?.dueBy&&t.dueBy!=='00:00'?'selected':''}>A specific time</option></select><input id="f-dueby" type="time" value="${esc(t?.dueBy&&t.dueBy!=='00:00'?t.dueBy:'')}" style="${t?.dueBy&&t.dueBy!=='00:00'?'':'display:none'}"></div>
+  <p class="muted" style="font-size:12px;margin:4px 0 0">The time above is only a reminder. 00:00 is the start of the day, so leave this on “end of the day” to get the whole day.</p></div></div>
   <p id="f-wnote" class="muted" style="font-size:12px;display:none">Worship tasks give ${WORSHIP_XP} XP and are never penalized.</p>
   <div class="row" style="margin-top:14px">${t?`<button class="btn d" data-act="deltask" data-id="${t.id}">Delete</button>`:'<span></span>'}<span><button class="btn" data-close>Cancel</button> <button class="btn p" data-act="savetask" data-id="${t?.id||''}">Save</button></span></div>`);
   const sync=()=>{
@@ -1087,6 +1097,7 @@ function taskModal(id,dateDefault){
     $('#f-fixed').style.display=$('#f-tm').value==='fixed'?'':'none';$('#f-prayer').style.display=$('#f-tm').value==='prayer'?'':'none';
   };
   ['#f-sec','#f-rep','#f-tm'].forEach(s=>$(s).onchange=sync);sync();
+  $('#f-urg').onchange=()=>{$('#f-duewrap').style.display=$('#f-urg').checked?'':'none'};$('#f-duem').onchange=()=>{$('#f-dueby').style.display=$('#f-duem').value==='time'?'':'none'};
 }
 function logModal(defMin=60,head=''){
   const f=free(todayKey());
@@ -1130,10 +1141,12 @@ function finishOut(honest,what){
   closeModal();render();toast(`${msgs.join(' · ')||'Back'} · outing logged (${r.xp>=0?'+':''}${r.xp} XP)`);
 }
 function dlModal(id){
-  const x=id?cfg.dls.find(x=>x.id===id):null,dv=x?(()=>{const d=new Date(x.due);return `${keyOf(d)}T${hhmm(d)}`})():'';
+  const x=id?cfg.dls.find(x=>x.id===id):null,dd=x?keyOf(new Date(x.due)):addDays(todayKey(),1),dt=x&&!x.allDay?hhmm(new Date(x.due)):'';
   modal(`<h2 style="margin:0 0 4px">${x?'Edit deadline':'New deadline'}</h2>
   <label>Task</label><input id="d-name" value="${esc(x?.name||'')}">
-  <div class="two"><div><label>Due</label><input id="d-due" type="datetime-local" value="${dv}"></div><div><label>Estimated minutes</label><input id="d-min" type="number" min="0" step="5" value="${x?.min??60}"></div></div>
+  <div class="two"><div><label>Due date</label><input id="d-date" type="date" value="${dd}"></div><div><label>Time (optional)</label><input id="d-time" type="time" value="${dt}"></div></div>
+  <p class="muted" style="font-size:12px;margin:4px 0 0">No time = you have until that day ends. It turns overdue when the next day begins.</p>
+  <label>Estimated minutes</label><input id="d-min" type="number" min="0" step="5" value="${x?.min??60}">
   <label>Section</label><select id="d-sec">${cfg.sections.map(s=>`<option value="${s.id}" ${x?.sec===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
   <div class="row" style="margin-top:14px">${x?`<button class="btn d" data-act="dldel" data-id="${x.id}">Delete</button>`:'<span></span>'}<span><button class="btn" data-close>Cancel</button> <button class="btn p" data-act="dlsave" data-id="${x?.id||''}">Save</button></span></div>`);
 }
@@ -1277,8 +1290,9 @@ document.addEventListener('click',async e=>{
     const rep=$('#f-rep').value,date=$('#f-date').value,tm=$('#f-tm').value,urg=!w&&$('#f-urg').checked;
     if(rep==='date'&&!date){toast('Pick the day.');return}
     if(tm==='fixed'&&!$('#f-time').value){toast('Set the time.');return}
-    if(urg&&tm==='none'){toast('Urgent tasks need a time.');return}
-    const o={sec,name,min:Number($('#f-min').value)||0,xp:w?WORSHIP_XP:Number($('#f-xp').value),urgent:urg,time:tm==='fixed'?$('#f-time').value:'',anchor:tm==='prayer'?$('#f-anc').value:'',off:tm==='prayer'?Number($('#f-off').value)||0:0,date:rep==='date'?date:''};
+    const dueBy=urg&&$('#f-duem').value==='time'?$('#f-dueby').value:'';
+    if(urg&&$('#f-duem').value==='time'&&(!dueBy||dueBy==='00:00')){toast('Pick a time, or choose “End of the day”. 00:00 means the start of the day.');return}
+    const o={sec,name,dueBy,min:Number($('#f-min').value)||0,xp:w?WORSHIP_XP:Number($('#f-xp').value),urgent:urg,time:tm==='fixed'?$('#f-time').value:'',anchor:tm==='prayer'?$('#f-anc').value:'',off:tm==='prayer'?Number($('#f-off').value)||0:0,date:rep==='date'?date:''};
     if(id)Object.assign(cfg.tasks.find(x=>x.id===id),o);else cfg.tasks.push({id:uid(),from:k,end:'',...o});
     saveCfg();closeModal();render();
   }else if(act==='addsec')secModal();
@@ -1363,9 +1377,9 @@ document.addEventListener('click',async e=>{
   else if(act==='dledit')dlModal(id);
   else if(act==='dldel'){cfg.dls=cfg.dls.filter(x=>x.id!==id);if(cfg.focus?.id===id)cfg.focus=null;saveCfg();closeModal();render()}
   else if(act==='dlsave'){
-    const name=$('#d-name').value.trim(),due=$('#d-due').value,min=Number($('#d-min').value)||0;
-    if(!name||!due){toast('Add a name and a due date.');return}
-    const o={name,due:new Date(due).toISOString(),min,sec:$('#d-sec').value,xp:dlXP(min)};
+    const name=$('#d-name').value.trim(),dd=$('#d-date').value,dt=$('#d-time').value,min=Number($('#d-min').value)||0;
+    if(!name||!dd){toast('Add a name and a due date.');return}
+    const allDay=!dt,o={name,allDay,due:new Date(allDay?tsAt(addDays(dd,1),'00:00')-1:tsAt(dd,dt)).toISOString(),min,sec:$('#d-sec').value,xp:dlXP(min)};
     if(id){const x=cfg.dls.find(x=>x.id===id);Object.assign(x,o);if(new Date(x.due)>new Date()&&x.pen){x.pen=false}}
     else cfg.dls.push({id:uid(),done:false,spent:0,pulled:'',pen:false,...o});
     saveCfg();closeModal();render();
@@ -1397,7 +1411,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('click',e=>{
   const m=e.target.closest('[data-qmin]');if(m){qa.min=+m.dataset.qmin;$('#qaM').value='';document.querySelectorAll('#qaMins .pill2').forEach(x=>x.classList.toggle('on',x===m));return}
-  const t=e.target.closest('[data-qtype]');if(t){qa.type=t.dataset.qtype;document.querySelectorAll('#qaType button').forEach(x=>x.classList.toggle('on',x===t));$('#qaD').style.display=qa.type==='deadline'?'':'none';if(qa.type==='deadline')$('#qaD').focus();return}
+  const t=e.target.closest('[data-qtype]');if(t){qa.type=t.dataset.qtype;document.querySelectorAll('#qaType button').forEach(x=>x.classList.toggle('on',x===t));$('#qaDW').style.display=qa.type==='deadline'?'':'none';if(qa.type==='deadline')$('#qaD').focus();return}
 });
 document.addEventListener('click',e=>{
   const m=e.target.closest('[data-smin]');if(m){sinModal.st.min=+m.dataset.smin;$('#s-min').value='';document.querySelectorAll('#smin .pill2').forEach(x=>x.classList.toggle('on',x===m));return}
@@ -1410,8 +1424,8 @@ document.addEventListener('submit',e=>{
   const name=$('#qaT').value.trim();if(!name){$('#qaT').focus();return}
   const min=Number($('#qaM').value)||qa.min,sec=$('#qaS').value,k=todayKey();qa.sec=sec;
   if(qa.type==='deadline'){
-    const due=$('#qaD').value;if(!due){toast('Pick the deadline date and time.');$('#qaD').focus();return}
-    cfg.dls.push({id:uid(),name,min,due:new Date(due).toISOString(),sec,xp:dlXP(min),done:false,spent:0,pulled:'',pen:false});toast(`Deadline added · ${dlXP(min)} XP`);
+    const dd=$('#qaD').value,dt=$('#qaDT').value;if(!dd){toast('Pick the due date.');$('#qaD').focus();return}
+    const allDay=!dt;cfg.dls.push({id:uid(),name,min,allDay,due:new Date(allDay?tsAt(addDays(dd,1),'00:00')-1:tsAt(dd,dt)).toISOString(),sec,xp:dlXP(min),done:false,spent:0,pulled:'',pen:false});toast(`Deadline added · ${dlXP(min)} XP`);
   }else{
     const w=!!cfg.sections.find(s=>s.id===sec)?.worship;
     cfg.tasks.push({id:uid(),sec,name,min,xp:w?WORSHIP_XP:min>=90?20:min>=45?15:10,urgent:false,time:'',anchor:'',off:0,date:k,from:k,end:''});
