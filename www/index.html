@@ -538,7 +538,7 @@ function addLog(k,cat,min,note){
   }
   if(cat==='sin'){xp=-15;d.ist.need+=cfg.settings.ist;d.ist.rewarded=false;msg='Make istighfar now'}
   d.logs.push({id:uid(),at:Date.now(),cat,min,note,xp});
-  setTimeout(()=>nudge(cat==='sin'?'sin':cat==='waste'||(cat==='rest'&&/over free time/.test(msg))?'waste':cat==='islamic'?'good':''),700);
+  setTimeout(()=>nudge(cat==='sin'?'sin':cat==='waste'||(cat==='rest'&&/over free time|back-to-back/.test(msg))?'waste':cat==='islamic'?'good':cat==='rest'?'rest':'work'),700);
   save(k);return {xp,msg};
 }
 
@@ -552,7 +552,7 @@ function sweep(){
       if(d.done[t.id]!=null||d.pen[t.id]!=null)continue;
       if(Date.now()>=urgentDue(t,k)){
         const loss=Math.round(t.xp*1.5);d.pen[t.id]=loss;d.fin=false;save(k);changed=true;
-        notify(`Missed urgent task: "${t.name}" (−${loss} XP)`);
+        notify(`Missed urgent task: "${t.name}" (−${loss} XP)`);setTimeout(()=>nudge('broken'),900);
       }
     }
   }
@@ -565,7 +565,7 @@ function sweep(){
   for(const t of cfg.tasks)if(t.refund00){delete t.refund00;let r=0;for(const k in days)if(days[k].pen?.[t.id]!=null&&k>=addDays(tk,-3)){r+=days[k].pen[t.id];delete days[k].pen[t.id];save(k)}saveCfg();changed=true;if(r)setTimeout(()=>toast(`Refunded ${r} XP for "${t.name}": 00:00 was read as the start of the day.`),1500)}
   for(const x of cfg.dls||[]){
     if(x.pulled&&x.pulled<tk&&!x.done){x.pulled=tk;saveCfg();changed=true}
-    if(!x.done&&!x.pen&&new Date(x.due)<now){x.pen=true;const d=day(tk);d.pen['dl_'+x.id]=Math.round(x.xp*1.5);save(tk);saveCfg();changed=true;notify(`Deadline missed: "${x.name}" (−${Math.round(x.xp*1.5)} XP)`)}
+    if(!x.done&&!x.pen&&new Date(x.due)<now){x.pen=true;const d=day(tk);d.pen['dl_'+x.id]=Math.round(x.xp*1.5);save(tk);saveCfg();changed=true;setTimeout(()=>nudge('broken'),900);notify(`Deadline missed: "${x.name}" (−${Math.round(x.xp*1.5)} XP)`)}
   }
   if(cfg.trip&&cfg.trip.end<tk){
     const t=cfg.trip;cfg.trips.push(t);cfg.trip=null;saveCfg();changed=true;
@@ -702,16 +702,65 @@ const ic=n=>IC[n]?`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n]
 const SECI={'🕌':'mosque','📚':'book','☀️':'sun','☀':'sun'};
 const secIcon=s=>s?(SECI[s.icon]?ic(SECI[s.icon]):esc(s.icon||'')):'';
 const NUDGE={
-  good:[["May Allah love you for this, {n}. Keep going.",""],["The most beloved deeds to Allah are the most consistent ones, even if small.","Sahih al-Bukhari 6464 · Sahih Muslim 783"],["Do not think little of any good deed.","Sahih Muslim 2626"],["So remember Me; I will remember you.","Quran 2:152"],["Whoever does an atom's weight of good will see it.","Quran 99:7"],["Unquestionably, by the remembrance of Allah hearts are assured.","Quran 13:28"],["Whoever fears Allah, He will make for him a way out, and provide for him from where he does not expect.","Quran 65:2–3"],["If you are grateful, I will surely increase you.","Quran 14:7"],["If only the people had believed and feared Allah, We would have opened upon them blessings from the heaven and the earth.","Quran 7:96"],["Every good deed opens a door of rizq Allah has written for you, {n}. Keep knocking.",""]],
+  good:[["May Allah love you for this, {n}. Keep going.",""],
+    ["The most beloved deeds to Allah are the most consistent ones, even if small.","Sahih al-Bukhari 6464 · Sahih Muslim 783"],
+    ["Do not think little of any good deed.","Sahih Muslim 2626"],
+    ["So remember Me; I will remember you. And be grateful to Me and do not deny Me.","Quran 2:152"],
+    ["So whoever does an atom's weight of good will see it.","Quran 99:7"],
+    ["Unquestionably, by the remembrance of Allah hearts are assured.","Quran 13:28"],
+    ["Whoever fears Allah, He will make for him a way out, and provide for him from where he does not expect.","Quran 65:2–3"],
+    ["If you are grateful, I will surely increase you.","Quran 14:7"],
+    ["Allah says: if My servant draws near to Me by a hand-span, I draw near to him by an arm's length; if he comes to Me walking, I come to him running.","Sahih al-Bukhari 7405 · Sahih Muslim 2675"],
+    ["Indeed, Allah does not allow to be lost the reward of those who do good.","Quran 9:120"],
+    ["Whoever brings a good deed will have ten times the like of it.","Quran 6:160"],
+    ["Indeed, good deeds do away with misdeeds.","Quran 11:114"]],
+  work:[["Indeed, Allah does not allow to be lost the reward of those who do good.","Quran 9:120"],
+    ["Allah loves that when one of you does a task, he does it with excellence.","al-Bayhaqi, Shu'ab al-Iman · graded hasan by al-Albani (as-Silsilah as-Sahihah 1113)"],
+    ["Whoever takes a path to seek knowledge, Allah makes easy for him a path to Paradise.","Sahih Muslim 2699"],
+    ["And that there is not for man except that for which he strives, and that his effort is going to be seen.","Quran 53:39–40"],
+    ["The strong believer is better and more beloved to Allah than the weak believer, while there is good in both. Strive for what benefits you, seek the help of Allah, and do not be helpless.","Sahih Muslim 2664"],
+    ["Actions are only by intentions.","Sahih al-Bukhari 1 · Sahih Muslim 1907"],["Do this work for Allah, {n}, and even your dunya becomes worship.",""],
+    ["And say: My Lord, increase me in knowledge.","Quran 20:114"],
+    ["Are those who know equal to those who do not know?","Quran 39:9"],
+    ["Allah will raise those who have believed among you and those who were given knowledge, by degrees.","Quran 58:11"],
+    ["When you have finished, then stand up for worship, and to your Lord direct your longing.","Quran 94:7–8"]],
+  rest:[["Your body has a right over you.","Sahih al-Bukhari 1975"],
+    ["Rest is fine, {n}. Make it rest that brings you back to your work and your prayer, not rest that keeps you from them.",""]],
   late:[["Alhamdulillah, you prayed it. Next time, in its time: the most beloved deed to Allah is prayer at its proper time.","Sahih al-Bukhari 527"]],
-  missed:[["The first deed a servant will be asked about is the prayer. Make it up now, {n}.","Sunan Abi Dawud 864 · Jami' at-Tirmidhi 413"]],
-  waste:[["By time, indeed mankind is in loss, except those who believe and do righteous deeds.","Quran 103:1–3"],["Two blessings many people are cheated of: health and free time.","Sahih al-Bukhari 6412"],["Indeed Allah is ever, over you, an Observer.","Quran 4:1"]],
-  sin:[["Allah is always watching, and He is also Al-Ghafur. Make istighfar now, {n}.","Quran 4:1 · 39:53"],["O My servants who have transgressed against themselves, do not despair of the mercy of Allah.","Quran 39:53"],["Allah stretches out His hand at night to accept the repentance of the one who sinned by day.","Sahih Muslim 2759"],["Whatever strikes you of disaster is for what your hands have earned, and He pardons much.","Quran 42:30"],["Sins close doors of barakah and rizq, {n}. Istighfar opens them again. Do it now.",""]],
-  repent:[["Allah loves those who turn to Him in repentance.","Quran 2:222"],["Ask forgiveness of your Lord. He will send rain upon you in abundance and give you increase in wealth and children.","Quran 71:10–12"],["Remorse is repentance.","Sunan Ibn Majah 4252"]]
+  missed:[["The first deed for which a servant will be called to account on the Day of Resurrection is his prayer.","Sunan Abi Dawud 864 · Jami' at-Tirmidhi 413"],["You let a prayer go, {n}. Make it up now, before anything else.",""],
+    ["Between a man and shirk and disbelief is the abandonment of prayer.","Sahih Muslim 82"],
+    ["So woe to those who pray, who are heedless of their prayer.","Quran 107:4–5"]],
+  waste:[["By time, indeed mankind is in loss, except those who believe and do righteous deeds.","Quran 103:1–3"],
+    ["Two blessings many people are cheated of: health and free time.","Sahih al-Bukhari 6412"],
+    ["Indeed Allah is ever, over you, an Observer.","Quran 4:1"],
+    ["The feet of a servant will not move on the Day of Resurrection until he is asked about his life, how he spent it.","Jami' at-Tirmidhi 2417 · graded hasan sahih"],
+    ["Take advantage of five before five: your youth before old age, your health before sickness, your wealth before poverty, your free time before you are busy, and your life before your death.","al-Hakim, al-Mustadrak 7846 · graded sahih"],
+    ["Did you think that We created you uselessly and that to Us you would not be returned?","Quran 23:115"],
+    ["These minutes are gone, {n}, and they will be asked about. Close this and do one useful thing now.",""]],
+  sin:[["Every sin moves you a step away from Allah, {n}. Turn back now, before your heart gets used to it.",""],
+    ["When the believer sins, a black spot appears on his heart. If he repents and seeks forgiveness, his heart is polished; if he continues, it grows.","Jami' at-Tirmidhi 3334 · Sunan Ibn Majah 4244"],
+    ["No! Rather, the stain has covered their hearts of that which they were earning.","Quran 83:14"],
+    ["Has the time not come for those who have believed that their hearts should become humbly submissive at the remembrance of Allah?","Quran 57:16"],
+    ["Whoever turns away from My remembrance, indeed he will have a depressed life.","Quran 20:124"],
+    ["Does he not know that Allah sees?","Quran 96:14"],
+    ["Whatever strikes you of disaster is for what your hands have earned, and He pardons much.","Quran 42:30"],
+    ["Sins close doors of barakah and rizq, {n}. Istighfar opens them again. Do it now.",""],
+    ["O My servants who have transgressed against themselves, do not despair of the mercy of Allah.","Quran 39:53"],["That guilt you feel is your heart still alive, {n}. Use it: make tawbah now.",""]],
+  broken:[["O you who have believed, why do you say what you do not do?","Quran 61:2"],
+    ["And fulfil every commitment. Indeed, the commitment is ever that about which one will be questioned.","Quran 17:34"],
+    ["You gave yourself this deadline, {n}, and let it pass. Time you waste can't be bought back. Plan the next one honestly and keep it.",""]],
+  latesleep:[["The Prophet ﷺ disliked sleeping before Isha and talking after it.","Sahih al-Bukhari 568"],
+    ["And We made your sleep a means for rest.","Quran 78:9"],["Staying up this late steals tomorrow's Fajr and focus, {n}.",""]],
+  repent:[["Allah loves those who turn to Him in repentance.","Quran 2:222"],
+    ["Ask forgiveness of your Lord. He will send rain upon you in abundance and give you increase in wealth and children.","Quran 71:10–12"],
+    ["Remorse is repentance.","Sunan Ibn Majah 4252"],
+    ["Allah stretches out His hand at night to accept the repentance of the one who sinned by day.","Sahih Muslim 2759"],
+    ["The one who repents from sin is like one who has no sin.","Sunan Ibn Majah 4250 · graded hasan"]]
 };
 function nudge(kind){
-  const L=NUDGE[kind];if(!L)return;const [q,ref]=L[Math.floor(Math.random()*L.length)],el=$('#nudge');
-  el.className='on'+(/waste|sin|missed/.test(kind)?' bad':'');
+  const L=NUDGE[kind];if(!L)return;nudge.last=nudge.last||{};let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===nudge.last[kind])i=(i+1)%L.length;nudge.last[kind]=i;
+  const [q,ref]=L[i],el=$('#nudge');
+  el.className='on'+(/waste|sin|missed|broken|latesleep/.test(kind)?' bad':'');
   el.innerHTML=`<div class="q"></div>${ref?'<div class="ref"></div>':''}`;el.querySelector('.q').textContent=q.replace('{n}',cfg?.settings?.name||'');if(ref)el.querySelector('.ref').textContent=ref;
   clearTimeout(nudge.t);nudge.t=setTimeout(()=>el.className='',7000);
 }
@@ -1250,7 +1299,7 @@ function goSleep(){
   if(S.sleepMode==='regular'&&(hr>=18||hr<6)){
     const base=hr<6?addDays(todayKey(),-1):todayKey();let tgt=tsAt(base,S.bedTarget);if(tgt<tsAt(base,S.bedFrom))tgt+=86400e3;
     const d=day(base);
-    if(d.sleepXP==null){const late=(now-tgt)/60e3;d.sleepXP=late<=0?5:late>90?-5:0;save(base);msg+=d.sleepXP>0?' On time: +5 XP.':d.sleepXP<0?` ${Math.round(late)} min past bedtime: −5 XP.`:''}
+    if(d.sleepXP==null){const late=(now-tgt)/60e3;d.sleepXP=late<=0?5:late>90?-5:0;save(base);if(late>90)setTimeout(()=>nudge('latesleep'),800);msg+=d.sleepXP>0?' On time: +5 XP.':d.sleepXP<0?` ${Math.round(late)} min past bedtime: −5 XP.`:''}
   }
   saveCfg();closeModal();render();toast(msg);
 }
@@ -1281,7 +1330,7 @@ document.addEventListener('click',async e=>{
   const act=b.dataset.act,id=b.dataset.id,k=todayKey();
   if(act==='toggle'){
     const t=cfg.tasks.find(x=>x.id===id),k=isWorship(t)&&tab==='deen'?deenKey():todayKey(),d=day(k);
-    if(d.done[id]!=null)delete d.done[id];else{d.done[id]=t.xp;toastXP(t.xp,t.name);if(isWorship(t))nudge('good');if(pct(k)>=100)toast('Alhamdulillah. 100% today. Bonus applies at day close.')}
+    if(d.done[id]!=null)delete d.done[id];else{d.done[id]=t.xp;toastXP(t.xp,t.name);nudge(isWorship(t)?'good':'work');if(pct(k)>=100)toast('Alhamdulillah. 100% today. Bonus applies at day close.')}
     save(k);render();
   }else if(act==='ist'){
     const k=deenKey(),d=day(k);d.ist.done++;
@@ -1370,7 +1419,7 @@ document.addEventListener('click',async e=>{
   else if(act==='rev'){
     const r=cfg.revs.find(x=>x.id===id);if(!r)return;const n=r.done.length,late=r.due[n]<k;
     r.done.push(k);const d=day(k);d.rev[`${r.id}_${n}`]=late?Math.round(REV_XP/2):REV_XP;
-    saveCfg();save(k);render();toastXP(d.rev[`${r.id}_${n}`],`Revision ${n+1}: ${r.topic}${late?' (late, half XP)':''}`);
+    saveCfg();save(k);render();toastXP(d.rev[`${r.id}_${n}`],`Revision ${n+1}: ${r.topic}${late?' (late, half XP)':''}`);nudge('work');
   }else if(act==='focus')startFocus(b.dataset.kind,id);
   else if(act==='fpause'){if(cfg.focus)startFocus(cfg.focus.kind,cfg.focus.id)}
   else if(act==='fdone')endFocus(true);
@@ -1380,7 +1429,7 @@ document.addEventListener('click',async e=>{
   else if(act==='dltoggle'){
     const x=cfg.dls.find(x=>x.id===id);if(!x)return;
     if(x.done){x.done=false;if(x.doneDay&&days[x.doneDay]){delete days[x.doneDay].dlx[x.id];save(x.doneDay)}x.doneDay=''}
-    else{if(cfg.focus?.id===x.id)endFocus(false,true);markDoneItem('dl',x);toastXP(x.xp,x.name)}
+    else{if(cfg.focus?.id===x.id)endFocus(false,true);markDoneItem('dl',x);toastXP(x.xp,x.name);nudge('work')}
     saveCfg();render();
   }
   else if(act==='pull'){const x=cfg.dls.find(x=>x.id===id);x.pulled=k;saveCfg();render();toast('Moved to today’s plan')}
