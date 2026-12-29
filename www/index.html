@@ -865,6 +865,12 @@ const deenKey=()=>salahDay();
 function dunyaPct(k){const ts=applicable(k).filter(t=>!isWorship(t)),pl=pulledOn(k),n=ts.length+pl.length;if(!n)return 0;return Math.round((itemsDone(k,ts)+pl.filter(x=>x.done).length)/n*100)}
 function salahWin(k,n){const p=prayers(k),nx=prayers(addDays(k,1));const W={fajr:[p.fajr,p.sunrise],dhuhr:[p.dhuhr,p.asr],asr:[p.asr,p.maghrib],maghrib:[p.maghrib,p.isha],isha:[p.isha,nx.fajr]};
   const [s,e]=W[n];const st=tsAt(k,s);let en=tsAt(n==='isha'?addDays(k,1):k,e);return {s,e,st,en}}
+function setSalah(sk,n,next){
+  const d=day(sk);if(next)d.salah[n]=next;else delete d.salah[n];save(sk);render();
+  if(next==='ontime'){toast(`${PNAME[n]} prayed in its time · +4 Deen XP`);nudge('good')}
+  else if(next==='late'){toast(`${PNAME[n]} marked late / qada · +2 Deen XP`);nudge('late')}
+  else if(next==='missed'){toast(`${PNAME[n]} marked missed`);nudge('missed')}
+}
 function salahHTML(){
   const k=salahDay(),d=days[k]||newDay(k),ex=periodOn(k),now=Date.now();
   const done=SAL.filter(([n])=>d.salah?.[n]==='ontime'||d.salah?.[n]==='late').length;
@@ -872,7 +878,7 @@ function salahHTML(){
   <div class="salah">${SAL.map(([n,l])=>{const w=salahWin(k,n),st=ex?'excused':(d.salah?.[n]||''),isNow=now>=w.st&&now<w.en;
     const icon={ontime:ic('check'),late:ic('clock'),missed:ic('x'),excused:ic('flower')}[st]||(now<w.st?'·':'○');
     return `<button class="sbtn ${st} ${isNow&&!st?'now':''}" data-act="salah" data-p="${n}" ${ex?'disabled':''}><b>${l}</b>${w.s}<span class="st">${icon}</span></button>`}).join('')}</div>
-  <p class="muted" style="font-size:12px;margin:8px 0 0">${ex?'You are excused from salah during your period. Dhikr and du‘a still count.':'Tap a prayer once you pray it: in its time +4, late / qada +2. Tap again to change, down to missed.'}</p></div>`;
+  <p class="muted" style="font-size:12px;margin:8px 0 0">${ex?'You are excused from salah during your period. Dhikr and du‘a still count.':'Tap a prayer when you pray it (+4). Forgot to mark one? Tap it later and choose “in its time”. Tap a marked prayer to change it.'}</p></div>`;
 }
 function periodHTML(){
   const P=cfg.period,k=todayKey(),pr=periodPredict();
@@ -1297,14 +1303,19 @@ document.addEventListener('click',async e=>{
     saveCfg();closeModal();render();
   }else if(act==='addsec')secModal();
   else if(act==='salah'){
-    const n=b.dataset.p,sk=salahDay(),d=day(sk),w=salahWin(sk,n),now=Date.now(),cur=d.salah[n]||'';
+    const n=b.dataset.p,sk=salahDay(),w=salahWin(sk,n),now=Date.now(),cur=day(sk).salah[n]||'';
     if(!cur&&now<w.st){toast(`${PNAME[n]} hasn't started yet (${w.s}).`);return}
-    const next=cur===''?(now<w.en?'ontime':'late'):cur==='ontime'?'late':cur==='late'?'missed':'';
-    if(next)d.salah[n]=next;else delete d.salah[n];save(sk);render();
-    if(next==='ontime'){toast(`${PNAME[n]} prayed in its time · +4 Deen XP`);nudge('good')}
-    else if(next==='late'){toast(`${PNAME[n]} marked late / qada · +2 Deen XP`);nudge('late')}
-    else if(next==='missed'){toast(`${PNAME[n]} marked missed`);nudge('missed')}
+    if(!cur&&now<w.en){setSalah(sk,n,'ontime');return}
+    const L={ontime:'In its time',late:'Late / qada',missed:'Missed'};
+    modal(`<h2 style="margin:0 0 4px">${PNAME[n]}</h2><p class="muted" style="margin:0 0 6px">${cur?`Marked: ${L[cur]}. Change it?`:`Its time was ${w.s}–${w.e}. How did you pray it?`}</p>
+    <div class="tiles" style="grid-template-columns:1fr">
+      <button class="tile ${cur==='ontime'?'hot':''}" data-act="salahset" data-p="${n}" data-v="ontime"><i>${ic('check')}</i><span>In its time <span class="muted" style="font-weight:500">· I forgot to mark it · +4</span></span></button>
+      <button class="tile ${cur==='late'?'hot':''}" data-act="salahset" data-p="${n}" data-v="late"><i>${ic('clock')}</i><span>Late / qada <span class="muted" style="font-weight:500">· +2</span></span></button>
+      <button class="tile ${cur==='missed'?'hot':''}" data-act="salahset" data-p="${n}" data-v="missed"><i>${ic('x')}</i><span>Missed it</span></button>
+      ${cur?`<button class="tile" data-act="salahset" data-p="${n}" data-v=""><i>${ic('undo')}</i><span>Clear</span></button>`:''}</div>
+    <p class="muted" style="font-size:12px;margin:10px 0 0">Only you and Allah know which it was. Mark it honestly.</p>`);
   }
+  else if(act==='salahset'){closeModal();setSalah(salahDay(),b.dataset.p,b.dataset.v)}
   else if(act==='periodstart'){modal(`<h2 style="margin:0 0 4px">Period started</h2><p class="muted" style="margin:0">Salah will show as excused until you mark it ended. This stays on your phone only.</p><label>Started on</label><input id="pd" type="date" value="${todayKey()}" max="${todayKey()}"><div class="row" style="margin-top:14px"><button class="btn" data-close>Cancel</button><button class="btn p" data-act="periodsave">Save</button></div>`)}
   else if(act==='periodsave'){const v=$('#pd').value;if(!v)return;cfg.period.on=true;cfg.period.start=v;saveCfg();closeModal();render();toast('Take care of yourself. Dhikr and du‘a still count.')}
   else if(act==='periodend'){modal(`<h2 style="margin:0 0 4px">Period ended</h2><label>Last day</label><input id="pe" type="date" value="${todayKey()}" max="${todayKey()}"><div class="row" style="margin-top:14px"><button class="btn" data-close>Cancel</button><button class="btn p" data-act="periodendsave">Save</button></div>`)}
